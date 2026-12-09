@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>توقيت الصلاة في عُمان</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#061819;
+    font-family:"Segoe UI",Tahoma,Arial,sans-serif;-webkit-user-select:none;user-select:none}
+  .hidden{display:none!important}
+
+  /* ===== MainWindow : Viewbox Uniform 1080x1920 ===== */
+  #stage{position:fixed;top:0;right:0;bottom:0;left:0;background:#061819;overflow:hidden}
+  #screen{position:absolute;left:0;top:0;width:1080px;height:1920px;background:#061819;
+    transform-origin:0 0;display:grid;line-height:1.33;
+    grid-template-rows:170px 170px 390px 90px 1fr 90px}
+  #screen .row{min-height:0;position:relative}
+
+  /* الرأس */
+  .hdr{margin:30px 40px 0 40px;display:grid;grid-template-columns:auto 1fr}
+  .badge{align-self:start;justify-self:start;background:#17302E;border-radius:26px;padding:14px 26px;
+    font-size:30px;font-weight:700;color:#F7F3E9}
+  .hdr-info{align-self:center;justify-self:center;text-align:center;display:flex;flex-direction:column;align-items:center}
+  #txtCity{font-size:40px;font-weight:700;color:#fff}
+  #txtGregorian,#txtHijri{font-size:28px;color:#E6D9C3}
+  #txtHijri{text-align:center}
+
+  /* الساعة */
+  .clock{display:flex;align-items:center;justify-content:center}
+  #txtTime{font-size:105px;font-weight:700;color:#FFF8E7;white-space:nowrap;direction:rtl}
+
+  /* الصلاة القادمة */
+  .next{margin:10px 40px 20px 40px;background:#143B36;border-radius:34px;padding:26px;
+    display:grid;grid-template-columns:2.2fr 1fr}
+  .next-info{display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;min-height:0}
+  .next-info>div{white-space:nowrap;flex:none}
+  .lbl34{font-size:34px;color:#DCC9A3}
+  #txtNextPrayer{font-size:76px;font-weight:700;color:#FFF8E7;margin:16px 0 8px}
+  #txtNextPrayerTime{font-size:46px;color:#F0E6D2}
+  #txtCountdown{font-size:52px;font-weight:600;color:#E9D7A5;margin:18px 0 8px}
+  #txtIqamaStatusLabel{font-size:24px;color:#CFC7B6;margin-top:10px}
+  #txtIqamaStatusText{font-size:38px;font-weight:700;color:#FFF3C2;margin-top:6px}
+  .circle-wrap{display:flex;align-items:center;justify-content:center}
+  .circle{width:220px;height:220px;border-radius:110px;background:#10292A;border:4px solid #E9D7A5;
+    display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .circle .t{font-size:28px;color:#DCC9A3}
+  #txtIqamaCircleText{font-size:48px;font-weight:700;color:#FFF8E7;margin-top:8px;white-space:nowrap}
+
+  .table-title{display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:600;color:#F2E7CF}
+
+  /* الصلوات */
+  .list{margin:0 36px 18px 36px;overflow:hidden}
+  .card{background:#0F2425;border-radius:22px;margin:8px 0;padding:18px;
+    display:grid;grid-template-columns:160px 1fr 220px 220px}
+  .card .name{font-size:34px;font-weight:700;color:#E8E0D0;align-self:center;justify-self:center}
+  .card .col{display:flex;flex-direction:column;align-items:center}
+  .card .col .l{font-size:20px;color:#CFC7B6}
+  .card .col .v{font-size:40px;font-weight:700;color:#FFF8E7;white-space:nowrap}
+  .card .col .v.iq{color:#E9D7A5}
+  .card .col.dim .l,.card .col.dim .v{color:#7E8B87}
+
+  /* الشريط */
+  .ticker{margin:0 24px 24px 24px;background:#10292A;border-radius:18px;overflow:hidden;position:relative}
+  .ticker-canvas{position:absolute;left:0;right:0;top:0;height:70px;overflow:hidden}
+  .tk{position:absolute;right:0;top:16px;font-size:30px;font-weight:600;color:#F6E7C1;white-space:nowrap;will-change:transform}
+
+  /* شاشة الإقامة السوداء */
+  #overlayIqama{position:absolute;top:0;right:0;bottom:0;left:0;background:#000;z-index:9999;
+    display:grid;grid-template-rows:2fr auto auto auto 2fr;line-height:1.33}
+  #txtOverlayTitle{grid-row:2;font-size:72px;font-weight:700;color:#fff;text-align:center;margin:0 40px 30px;min-height:1.33em}
+  #txtOverlayCountdown{grid-row:3;font-size:220px;font-weight:700;color:#E9D7A5;text-align:center;margin:0 20px 30px}
+  #txtOverlayMessage{grid-row:4;font-size:82px;font-weight:700;color:#fff;text-align:center;margin:0 50px}
+
+  /* ===== التصميم الأفقي للتلفزيون (يملأ الشاشة) ===== */
+  #screen.land{grid-template-columns:1fr 1fr;grid-template-rows:150px 1fr 330px 100px;
+    grid-template-areas:"hdr hdr" "clock next" "list list" "ticker ticker"}
+  #screen.land .hdr{grid-area:hdr;margin:24px 40px 0 40px}
+  #screen.land .clock{grid-area:clock;flex-direction:column}
+  #screen.land #txtTime{font-size:150px}
+  #screen.land .next{grid-area:next;margin:10px 20px 20px 40px}
+  #screen.land .table-title{display:none}
+  #screen.land #txtNextPrayer{font-size:70px;margin:8px 0 4px}
+  #screen.land #txtCountdown{margin:10px 0 4px}
+  #screen.land .list{grid-area:list;display:grid;grid-template-columns:repeat(6,1fr);grid-gap:18px;margin:0 40px 16px 40px}
+  #screen.land .card{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 8px}
+  #screen.land .card>div:nth-child(2){display:none}
+  #screen.land .card .name{font-size:42px;margin-bottom:6px}
+  #screen.land .card .col{margin-top:6px}
+  #screen.land .card .col .l{font-size:22px}
+  #screen.land .card .col .v{font-size:44px}
+  #screen.land .ticker{grid-area:ticker;margin:0 24px 20px 24px}
+  #screen.land .ticker-canvas{height:80px}
+  #screen.land .tk{font-size:38px;top:12px}
+
+  /* ريموت التلفزيون: إظهار العنصر المحدد بوضوح */
+  .win button:focus,.win select:focus,.win input:focus,.win textarea:focus,.win a:focus{outline:3px solid #E9D7A5!important;outline-offset:2px}
+  body.idle,body.idle *{cursor:none!important}
+
+  /* ===== نوافذ WPF ===== */
+  #windows{position:fixed;left:0;top:0;pointer-events:none;z-index:20000;transform-origin:0 0}
+  .modal-shade{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:auto;background:transparent}
+  .win{position:absolute;display:flex;flex-direction:column;pointer-events:auto;
+    box-shadow:0 0 0 1px #2b5797,0 12px 40px rgba(0,0,0,.55);font-size:12px;line-height:1.33}
+  .titlebar{height:31px;flex:none;background:#fff;display:flex;align-items:center;color:#000;font-size:12px;direction:rtl}
+  .titlebar .ttl{flex:1;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .titlebar .x{width:46px;height:31px;display:flex;align-items:center;justify-content:center;cursor:default;font-size:15px}
+  .titlebar .x:hover{background:#E81123;color:#fff}
+  .win-body{flex:1;min-height:0;display:grid;grid-template-rows:auto 14px 1fr auto;padding:20px}
+  .w-head{background:#0D2324;border:1px solid #224947;border-radius:18px;padding:16px;text-align:center}
+  .w-head .h1{font-size:28px;font-weight:700;color:#FFF8E7}
+  .w-head .h2{color:#E6D9C3;margin-top:8px}
+  .w-scroll{overflow-y:auto;overflow-x:hidden;min-height:0}
+  .w-scroll::-webkit-scrollbar{width:17px}
+  .w-scroll::-webkit-scrollbar-track{background:#F0F0F0}
+  .w-scroll::-webkit-scrollbar-thumb{background:#CDCDCD;border:2px solid #F0F0F0}
+  .sec{border-radius:16px;padding:16px;margin-bottom:14px}
+  .btns{display:flex;justify-content:center;margin-top:14px}
+
+  /* عناصر WPF الافتراضية */
+  .wbtn{font-family:inherit;font-size:12px;background:#DDDDDD;border:1px solid #707070;color:#000;
+    margin:8px;cursor:default;padding:0 8px}
+  .wbtn:hover:not(:disabled){background:#BEE6FD;border-color:#3C7FB1}
+  .wbtn:active:not(:disabled){background:#C4E5F6;border-color:#2C628B}
+  .wbtn:disabled{background:#F4F4F4;border-color:#ADB2B5;color:#838383}
+  .wbtn:focus-visible{outline:1px dotted #000;outline-offset:-4px}
+  .wtxt{font-family:inherit;background:#fff;border:1px solid #ABADB3;color:#000;padding:1px 2px;width:100%;outline:none;resize:none}
+  .wtxt:hover{border-color:#7EB4EA}.wtxt:focus{border-color:#569DE5}
+  .wcombo{font-family:inherit;width:100%;border:1px solid #ACACAC;color:#000;padding:0 4px;outline:none;
+    background:linear-gradient(#F0F0F0,#E5E5E5)}
+  .wcombo:hover{border-color:#7EB4EA;background:linear-gradient(#ECF4FC,#DCECFC)}
+  .wchk{display:flex;align-items:center;cursor:default}
+  .wchk input{width:14px;height:14px;margin:0 0 0 6px;accent-color:#2C628B}
+
+  /* MessageBox */
+  .mb{min-width:300px;max-width:560px;background:#fff;left:50%;top:50%;transform:translate(-50%,-50%)}
+  .mb-body{display:flex;padding:26px 24px 26px 30px;align-items:flex-start;font-size:12px;color:#000;white-space:pre-wrap;line-height:1.5;font-family:"Segoe UI",Tahoma,sans-serif}
+  .mb-body svg{flex:none;margin-left:12px}
+  .mb-foot{background:#F0F0F0;padding:10px 12px;display:flex;justify-content:flex-end;direction:ltr}
+  .mb-foot .wbtn+.wbtn{margin-left:8px!important}
+  .mb-foot .wbtn{margin:0;width:88px;height:26px}
+
+  /* إيقاف التشغيل */
+  #shutdown{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;color:#777;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;z-index:30000}
+</style>
+</head>
+<body>
+
+<div id="stage" class="hidden">
+  <div id="screen">
+
+    <!-- الرأس -->
+    <div class="row hdr">
+      <div class="badge" id="badgeOman">عُمان</div>
+      <div class="hdr-info">
+        <div id="txtCity">صلالة</div>
+        <div id="txtGregorian">الثلاثاء 17 مارس 2026</div>
+        <div id="txtHijri">الثلاثاء 17 مارس 2026 ميلادي 27 رمضان 1447 هجري</div>
+      </div>
+    </div>
+
+    <!-- الساعة -->
+    <div class="row clock"><div id="txtTime">14:13:16</div></div>
+
+    <!-- الصلاة القادمة -->
+    <div class="row next">
+      <div class="next-info">
+        <div class="lbl34">الصلاة القادمة</div>
+        <div id="txtNextPrayer">العصر</div>
+        <div id="txtNextPrayerTime">15:59</div>
+        <div id="txtCountdown">01:33:31</div>
+        <div id="txtIqamaStatusLabel">الوقت المتبقي على الإقامة</div>
+        <div id="txtIqamaStatusText">01:43:31</div>
+      </div>
+      <div class="circle-wrap">
+        <div class="circle">
+          <div class="t">الإقامة</div>
+          <div id="txtIqamaCircleText">01:43</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- عنوان الجدول -->
+    <div class="row table-title">مواقيت الصلاة والإقامة</div>
+
+    <!-- الصلوات عموديًا -->
+    <div class="row list">
+      <div class="card"><div class="name">الفجر</div><div></div>
+        <div class="col"><div class="l">الأذان</div><div class="v" id="txtFajr">05:19</div></div>
+        <div class="col"><div class="l">الإقامة</div><div class="v iq" id="txtFajrIqama">05:39</div></div></div>
+      <div class="card"><div class="name">الشروق</div><div></div>
+        <div class="col"><div class="l">الوقت</div><div class="v" id="txtSunrise">06:30</div></div>
+        <div class="col dim"><div class="l">الإقامة</div><div class="v">—</div></div></div>
+      <div class="card"><div class="name">الظهر</div><div></div>
+        <div class="col"><div class="l">الأذان</div><div class="v" id="txtDhuhr">12:37</div></div>
+        <div class="col"><div class="l">الإقامة</div><div class="v iq" id="txtDhuhrIqama">12:52</div></div></div>
+      <div class="card"><div class="name">العصر</div><div></div>
+        <div class="col"><div class="l">الأذان</div><div class="v" id="txtAsr">15:59</div></div>
+        <div class="col"><div class="l">الإقامة</div><div class="v iq" id="txtAsrIqama">16:09</div></div></div>
+      <div class="card"><div class="name">المغرب</div><div></div>
+        <div class="col"><div class="l">الأذان</div><div class="v" id="txtMaghrib">18:39</div></div>
+        <div class="col"><div class="l">الإقامة</div><div class="v iq" id="txtMaghribIqama">18:44</div></div></div>
+      <div class="card"><div class="name">العشاء</div><div></div>
+        <div class="col"><div class="l">الأذان</div><div class="v" id="txtIsha">19:46</div></div>
+        <div class="col"><div class="l">الإقامة</div><div class="v iq" id="txtIshaIqama">19:56</div></div></div>
+    </div>
+
+    <!-- شريط متكرر -->
+    <div class="row ticker">
+      <div class="ticker-canvas">
+        <div class="tk" id="txtTicker1">﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا ﴾     ﴿ حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَى ﴾</div>
+        <div class="tk" id="txtTicker2">﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا ﴾     ﴿ حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَى ﴾</div>
+      </div>
+    </div>
+
+    <!-- شاشة الإقامة -->
+    <div id="overlayIqama" class="hidden">
+      <div id="txtOverlayTitle">متبقي على إقامة صلاة الفجر</div>
+      <div id="txtOverlayCountdown">01:00</div>
+      <div id="txtOverlayMessage" class="hidden">الآن وقت الإقامة لصلاة الفجر</div>
+    </div>
+  </div>
+</div>
+
+<div id="windows"></div>
+<div id="shutdown" class="hidden">
+  <div>تم إغلاق البرنامج.</div>
+  <button class="wbtn" style="height:30px;width:140px" onclick="location.reload()">إعادة التشغيل</button>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   محاكاة كاملة لمشروع TaimOfSalah (WPF / VB.NET) داخل ملف HTML واحد
+   كل جزء أدناه يقابل ملفًا في المشروع الأصلي.
+   ===================================================================== */
+
+/* ---------- تخزين (بديل C:\ProgramData\TaimOfSalah) ---------- */
+const Store = (() => {
+  const mem = {};
+  let ls = null;
+  try { ls = window.localStorage; ls.setItem("__t", "1"); ls.removeItem("__t"); } catch (e) { ls = null; }
+  return {
+    exists: k => ls ? ls.getItem(k) !== null : k in mem,
+    read: k => ls ? ls.getItem(k) : (k in mem ? mem[k] : null),
+    write: (k, v) => { if (ls) { try { ls.setItem(k, v); return; } catch (e) { throw new Error("مساحة التخزين في المتصفح ممتلئة أو غير متاحة."); } } mem[k] = v; },
+    keys: prefix => { const all = ls ? Array.from({ length: ls.length }, (_, i) => ls.key(i)) : Object.keys(mem); return all.filter(k => k && k.startsWith(prefix)); },
+  };
+})();
+
+/* ---------- AppPaths.vb ---------- */
+const AppPaths = {
+  DataRoot: "C:\\ProgramData\\TaimOfSalah",
+  get ConfigFolder() { return this.DataRoot + "\\Config"; },
+  get LogsFolder() { return this.DataRoot + "\\Logs"; },
+};
+const pathCombine = (...p) => p.join("\\");
+
+/* ---------- أدوات تنسيق الوقت والتاريخ (CultureInfo ar-OM) ---------- */
+const pad2 = n => String(n).padStart(2, "0");
+const AR_DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const AR_MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const HIJRI_MONTHS = ["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
+
+const MIN = 60000, SEC = 1000, DAY = 86400000;
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const dateAdd = (d, ms) => new Date(d.getTime() + ms);
+const tsParse = s => { const m = /^\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*$/.exec(s || ""); if (!m) throw new Error("تعذر تحويل الوقت: " + s); return (+m[1]*3600 + +m[2]*60 + +(m[3]||0)) * 1000; };
+const tsHHmm = ms => pad2(Math.floor(ms/3600000) % 24) + ":" + pad2(Math.floor(ms/60000) % 60);
+// DateTime.ToString("hh:mm tt", ar-OM)
+function fmt12(d, withSec) {
+  const h = d.getHours(), h12 = h % 12 === 0 ? 12 : h % 12;
+  return pad2(h12) + ":" + pad2(d.getMinutes()) + (withSec ? ":" + pad2(d.getSeconds()) : "") + " " + (h < 12 ? "ص" : "م");
+}
+// TimeSpan.ToString("hh\:mm\:ss") / ("mm\:ss")
+function tsFormat(ms, f) {
+  const t = Math.floor(Math.abs(ms) / 1000);
+  const hh = pad2(Math.floor(t / 3600) % 24), mm = pad2(Math.floor(t / 60) % 60), ss = pad2(t % 60);
+  return f === "mm:ss" ? mm + ":" + ss : hh + ":" + mm + ":" + ss;
+}
+const fmtLongDate = d => AR_DAYS[d.getDay()] + " " + pad2(d.getDate()) + " " + AR_MONTHS[d.getMonth()] + " " + d.getFullYear();
+const dateKey = d => d.getFullYear() + "-" + pad2(d.getMonth()+1) + "-" + pad2(d.getDate());
+const nowStamp = () => { const d = new Date(); return dateKey(d) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds()); };
+
+function hijriParts(d) {
+  try {
+    const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "numeric", year: "numeric" }).formatToParts(d);
+    const g = t => +parts.find(p => p.type === t).value.replace(/\D/g, "");
+    return { d: g("day"), m: g("month"), y: g("year") };
+  } catch (e) {
+    // حساب تقريبي (التقويم الهجري الجدولي)
+    const jd = Math.floor(d.getTime() / DAY) + 2440588;
+    let l = jd - 1948440 + 10632; const n = Math.floor((l - 1) / 10631); l = l - 10631 * n + 354;
+    const j = Math.floor((10985 - l) / 5316) * Math.floor(50 * l / 17719) + Math.floor(l / 5670) * Math.floor(43 * l / 15238);
+    l = l - Math.floor((30 - j) / 15) * Math.floor(17719 * j / 50) - Math.floor(j / 16) * Math.floor(15238 * j / 43) + 29;
+    const m = Math.floor(24 * l / 709); return { d: l - Math.floor(709 * m / 24), m, y: 30 * n + j - 30 };
+  }
+}
+
+/* ---------- FileLogger.vb ---------- */
+const FileLogger = {
+  write(level, msg) {
+    const line = `${nowStamp()} [${level}] ${msg}`;
+    const d = new Date(), key = pathCombine(AppPaths.LogsFolder, `log_${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}.txt`);
+    let txt = (Store.read(key) || "") + line + "\n";
+    if (txt.length > 60000) txt = txt.slice(-60000);
+    Store.write(key, txt);
+    (level === "ERROR" ? console.warn : console.log)(line);
+  },
+  Info(m) { this.write("INFO", m); },
+  Error(m) { this.write("ERROR", m); },
+};
+
+/* ---------- AppSettings.vb + SettingsService.vb ---------- */
+function defaultSettings() {
+  return {
+    DefaultCityId: 56, DefaultCityName: "صلالة",
+    FajrIqamaOffsetMinutes: 20, DhuhrIqamaOffsetMinutes: 15, AsrIqamaOffsetMinutes: 10,
+    MaghribIqamaOffsetMinutes: 5, IshaIqamaOffsetMinutes: 10,
+    UseManualPrayerTimes: false, PreferManualOverInternet: true,
+    ScreenMode: "auto", ProxyUrl: "",
+    TickerText: "﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا ﴾",
+  };
+}
+class SettingsService {
+  constructor() { this.filePath = pathCombine(AppPaths.ConfigFolder, "appsettings.json"); }
+  Load() {
+    try {
+      if (!Store.exists(this.filePath)) { const s = defaultSettings(); this.Save(s); return s; }
+      const st = Object.assign(defaultSettings(), JSON.parse(Store.read(this.filePath)));
+      // ترحيل: أرقام المدن في النسخ السابقة لم تكن أرقام الوزارة — المطابقة بالاسم
+      const norm = x => String(x || "").replace(/[أإآ]/g, "ا").replace(/ء/g, "").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s+|بني|و/g, "");
+      const byId = OMAN_CITIES.find(c => c.id === st.DefaultCityId);
+      if (!byId || norm(byId.name) !== norm(st.DefaultCityName)) {
+        const byName = OMAN_CITIES.find(c => norm(c.name) === norm(st.DefaultCityName));
+        if (byName) { st.DefaultCityId = byName.id; st.DefaultCityName = byName.name; this.Save(st); FileLogger.Info("تم تحديث رقم المدينة إلى رقم الوزارة: " + byName.name); }
+      }
+      return st;
+    } catch (ex) { FileLogger.Error("فشل تحميل الإعدادات: " + ex.message); return defaultSettings(); }
+  }
+  Save(s) {
+    try { Store.write(this.filePath, JSON.stringify(s)); FileLogger.Info("تم حفظ الإعدادات في: " + this.filePath); }
+    catch (ex) { FileLogger.Error("فشل حفظ الإعدادات: " + ex.message); throw ex; }
+  }
+}
+
+/* ---------- ManualPrayerTimesService.vb ---------- */
+class ManualPrayerTimesService {
+  constructor() { this.filePath = pathCombine(AppPaths.ConfigFolder, "manual_prayer_times.json"); }
+  LoadEntries() {
+    try { if (!Store.exists(this.filePath)) return []; return (JSON.parse(Store.read(this.filePath)).Entries) || []; }
+    catch (ex) { FileLogger.Error("فشل تحميل المواقيت اليدوية: " + ex.message); return []; }
+  }
+  SaveEntry(entry) {
+    try {
+      const entries = this.LoadEntries().filter(x => x.EntryDate !== entry.EntryDate);
+      entries.push(entry);
+      entries.sort((a, b) => a.EntryDate < b.EntryDate ? -1 : a.EntryDate > b.EntryDate ? 1 : 0);
+      Store.write(this.filePath, JSON.stringify({ Entries: entries }));
+      FileLogger.Info("تم حفظ المواقيت اليدوية في: " + this.filePath);
+    } catch (ex) { FileLogger.Error("فشل حفظ المواقيت اليدوية: " + ex.message); throw ex; }
+  }
+  GetEntryByDate(d) { const k = dateKey(d); return this.LoadEntries().find(x => x.EntryDate === k) || null; }
+}
+
+/* ---------- CityCatalogService.vb ---------- */
+class CityCatalogService {
+  constructor() { this.filePath = pathCombine(AppPaths.ConfigFolder, "cities.json"); }
+  SaveCities(cities) {
+    try {
+      const sorted = cities.slice().sort((a, b) => a.CityName.localeCompare(b.CityName, "ar"));
+      Store.write(this.filePath, JSON.stringify({ Cities: sorted }));
+      FileLogger.Info("تم حفظ قائمة المدن في cities.json بعدد: " + cities.length);
+    } catch (ex) { FileLogger.Error("فشل حفظ قائمة المدن: " + ex.message); }
+  }
+  LoadCities() {
+    try { if (!Store.exists(this.filePath)) return []; return JSON.parse(Store.read(this.filePath)).Cities || []; }
+    catch (ex) { FileLogger.Error("فشل تحميل قائمة المدن: " + ex.message); return []; }
+  }
+}
+
+/* ---------- مدن وزارة الأوقاف (86 مدينة بأرقام CityID الرسمية) ----------
+   lat/lng و c (تصحيح التقريب لكل صلاة) مستخرجة بمطابقة جداول الوزارة الرسمية لعام 2026 */
+const OMAN_CITIES = [
+  { id: 0, name: "مسقط", lat: 23.583, lng: 58.283, c: [0.52,0.5,5.46,5.46,5.38,0.3] },
+  { id: 1, name: "ابراء", lat: 22.727, lng: 58.545, c: [0.52,0.52,5.46,5.5,5.28,0.12] },
+  { id: 2, name: "ادم", lat: 22.394, lng: 57.529, c: [0.56,0.56,5.46,5.44,5.28,0.26] },
+  { id: 3, name: "ازكي", lat: 22.948, lng: 57.785, c: [0.52,0.46,5.48,5.52,5.6,0.3] },
+  { id: 4, name: "الأشخرة", lat: 21.863, lng: 59.563, c: [0.48,0.48,5.54,5.38,5.3,0.28] },
+  { id: 5, name: "البريمي", lat: 24.267, lng: 55.783, c: [0.52,0.48,5.46,5.48,5.3,0.26] },
+  { id: 6, name: "الجازر", lat: 18.692, lng: 56.551, c: [0.52,0.44,5.5,5.5,5.34,0.3] },
+  { id: 7, name: "الجمة", lat: 23.573, lng: 57.551, c: [0.48,0.48,5.48,5.5,5.32,0.32] },
+  { id: 8, name: "الحشمان", lat: 18.47, lng: 53.083, c: [0.52,0.54,5.6,5.56,5.34,0.34] },
+  { id: 9, name: "الحلانيات", lat: 17.517, lng: 56, c: [0.54,0.52,5.46,5.52,5.38,0.32] },
+  { id: 10, name: "الحمرة", lat: 23.795, lng: 57.283, c: [0.5,0.5,5.46,5.5,5.34,0.22] },
+  { id: 11, name: "الخابورة", lat: 24.003, lng: 57.104, c: [0.5,0.5,5.42,5.46,5.28,0.28] },
+  { id: 12, name: "الخضرفي", lat: 16.727, lng: 53.146, c: [0.52,0.52,5.56,5.52,5.32,0.34] },
+  { id: 13, name: "الخوير", lat: 22.89, lng: 55.39, c: [0.52,0.5,5.54,5.56,5.24,0.28] },
+  { id: 14, name: "الدقم", lat: 19.647, lng: 57.635, c: [0.54,0.52,5.52,5.42,5.34,0.32] },
+  { id: 15, name: "الرستاق", lat: 23.448, lng: 57.433, c: [0.56,0.48,5.56,5.44,5.28,0.26] },
+  { id: 16, name: "العوابي", lat: 23.333, lng: 57.551, c: [0.54,0.5,5.48,5.48,5.42,0.22] },
+  { id: 17, name: "القابل الشرقية", lat: 22.59, lng: 58.685, c: [0.5,0.48,5.56,5.54,5.34,0.26] },
+  { id: 18, name: "القابل الظاهرة", lat: 23.96, lng: 55.797, c: [0.5,0.52,5.48,5.46,5.24,0.3] },
+  { id: 19, name: "الكامل و الوافي", lat: 22.222, lng: 59.199, c: [0.48,0.5,5.62,5.44,5.34,0.26] },
+  { id: 20, name: "المضيبي", lat: 22.593, lng: 58.118, c: [0.54,0.52,5.46,5.48,5.28,0.3] },
+  { id: 21, name: "المعمورة", lat: 17.095, lng: 54.23, c: [0.52,0.54,5.42,5.44,5.44,0.36] },
+  { id: 22, name: "الهويسة", lat: 21.91, lng: 55.894, c: [0.5,0.5,5.56,5.48,5.36,0.26] },
+  { id: 23, name: "الواسط", lat: 24.215, lng: 56.265, c: [0.52,0.48,5.46,5.38,5.28,0.36] },
+  { id: 24, name: "الواصل", lat: 22.515, lng: 58.744, c: [0.54,0.46,5.44,5.4,5.46,0.32] },
+  { id: 25, name: "بخا", lat: 26.145, lng: 56.164, c: [0.52,0.5,5.48,5.44,5.4,0.18] },
+  { id: 26, name: "بدبد", lat: 23.4, lng: 58.125, c: [0.48,0.48,5.48,5.52,5.26,0.28] },
+  { id: 27, name: "بدية", lat: 22.451, lng: 58.811, c: [0.52,0.5,5.52,5.38,5.26,0.32] },
+  { id: 28, name: "بركاء", lat: 23.692, lng: 57.894, c: [0.48,0.5,5.56,5.48,5.22,0.18] },
+  { id: 29, name: "بهلاء", lat: 22.98, lng: 57.301, c: [0.48,0.46,5.48,5.5,5.66,0.26] },
+  { id: 30, name: "ثمريت", lat: 17.643, lng: 54.051, c: [0.52,0.48,5.5,5.38,5.38,0.34] },
+  { id: 31, name: "جدة الحراسيس", lat: 19.62, lng: 56.246, c: [0.5,0.44,5.42,5.54,5.36,0.3] },
+  { id: 32, name: "جعلان بوحسن", lat: 22.092, lng: 59.279, c: [0.52,0.5,5.46,5.56,5.32,0.32] },
+  { id: 33, name: "جعلان بوعلي", lat: 22.004, lng: 59.346, c: [0.52,0.56,5.38,5.54,5.3,0.3] },
+  { id: 34, name: "حبروت", lat: 17.34, lng: 52.746, c: [0.48,0.52,5.44,5.58,5.36,0.34] },
+  { id: 35, name: "حج", lat: 20.8, lng: 58.293, c: [0.44,0.54,5.46,5.54,5.38,0.24] },
+  { id: 36, name: "خزان", lat: 22.042, lng: 56.697, c: [0.52,0.48,5.62,5.56,5.34,0.26] },
+  { id: 37, name: "دبا البيعة", lat: 25.647, lng: 56.244, c: [0.54,0.48,5.44,5.44,5.24,0.2] },
+  { id: 38, name: "راس الحد", lat: 22.54, lng: 59.777, c: [0.48,0.48,5.44,5.56,5.28,0.24] },
+  { id: 39, name: "راس مدركة", lat: 19.022, lng: 57.831, c: [0.52,0.46,5.6,5.44,5.36,0.3] },
+  { id: 40, name: "رخيوت", lat: 16.787, lng: 53.935, c: [0.52,0.5,5.56,5.5,5.4,0.28] },
+  { id: 41, name: "رمال الوهيبة", lat: 22.252, lng: 58.781, c: [0.5,0.5,5.46,5.46,5.26,0.26] },
+  { id: 42, name: "ريسوت", lat: 16.962, lng: 53.998, c: [0.46,0.5,5.46,5.58,5.36,0.3] },
+  { id: 43, name: "سدح", lat: 17.078, lng: 55.049, c: [0.52,0.52,5.48,5.6,5.36,0.32] },
+  { id: 44, name: "سمائل", lat: 23.312, lng: 57.965, c: [0.52,0.54,5.52,5.62,5.36,0.24] },
+  { id: 45, name: "سمد الشان", lat: 22.738, lng: 58.146, c: [0.48,0.42,5.56,5.48,5.24,0.24] },
+  { id: 46, name: "سناو", lat: 22.513, lng: 58.029, c: [0.48,0.52,5.46,5.54,5.28,0.22] },
+  { id: 47, name: "سويق", lat: 23.857, lng: 57.433, c: [0.5,0.48,5.56,5.44,5.28,0.28] },
+  { id: 48, name: "سيح الرول", lat: 21.288, lng: 56.664, c: [0.56,0.48,5.48,5.48,5.32,0.28] },
+  { id: 49, name: "سيق", lat: 23.097, lng: 57.642, c: [0.5,0.5,5.54,5.46,5.24,0.38] },
+  { id: 50, name: "شليم", lat: 18.127, lng: 55.65, c: [0.5,0.46,5.58,5.52,5.38,0.28] },
+  { id: 51, name: "شناص", lat: 24.743, lng: 56.463, c: [0.5,0.52,5.56,5.42,5.3,0.2] },
+  { id: 52, name: "صحار", lat: 24.37, lng: 56.738, c: [0.54,0.5,5.46,5.48,5.38,0.24] },
+  { id: 53, name: "صحم", lat: 24.175, lng: 56.883, c: [0.52,0.48,5.52,5.46,5.4,0.22] },
+  { id: 54, name: "صراب", lat: 20.2, lng: 57.811, c: [0.54,0.5,5.52,5.44,5.3,0.3] },
+  { id: 55, name: "صرفيت", lat: 16.72, lng: 53.1, c: [0.5,0.54,5.4,5.44,5.34,0.36] },
+  { id: 56, name: "صلالة", lat: 17.063, lng: 54.085, c: [0.54,0.52,5.6,5.54,5.38,0.36] },
+  { id: 57, name: "صور", lat: 22.572, lng: 59.523, c: [0.5,0.48,5.42,5.5,5.26,0.22] },
+  { id: 58, name: "ضنك", lat: 23.555, lng: 56.248, c: [0.5,0.46,5.46,5.54,5.32,0.28] },
+  { id: 59, name: "طاقة", lat: 17.053, lng: 54.398, c: [0.5,0.48,5.58,5.4,5.32,0.32] },
+  { id: 60, name: "ظلكوت", lat: 16.747, lng: 53.25, c: [0.6,0.5,5.46,5.4,5.4,0.32] },
+  { id: 61, name: "عبري", lat: 23.25, lng: 56.517, c: [0.56,0.58,5.46,5.46,5.36,0.32] },
+  { id: 62, name: "فهود", lat: 22.377, lng: 56.484, c: [0.52,0.42,5.44,5.44,5.42,0.28] },
+  { id: 63, name: "قرن العلم", lat: 21.13, lng: 57.685, c: [0.48,0.5,5.56,5.52,5.34,0.36] },
+  { id: 64, name: "قريات", lat: 23.183, lng: 58.912, c: [0.52,0.5,5.46,5.44,5.26,0.24] },
+  { id: 65, name: "كنهات", lat: 23.555, lng: 56.783, c: [0.5,0.48,5.46,5.42,5.34,0.28] },
+  { id: 66, name: "لوى", lat: 24.527, lng: 56.561, c: [0.52,0.46,5.54,5.46,5.24,0.3] },
+  { id: 67, name: "محضة", lat: 24.42, lng: 55.967, c: [0.5,0.6,5.58,5.5,5.4,0.2] },
+  { id: 68, name: "محوت", lat: 20.592, lng: 58.162, c: [0.56,0.48,5.48,5.58,5.36,0.22] },
+  { id: 69, name: "مدحا", lat: 25.268, lng: 56.299, c: [0.48,0.52,5.54,5.46,5.3,0.18] },
+  { id: 70, name: "مرباط", lat: 17.013, lng: 54.683, c: [0.54,0.54,5.56,5.5,5.4,0.32] },
+  { id: 71, name: "مرمور", lat: 17.993, lng: 54.486, c: [0.48,0.54,5.44,5.42,5.42,0.34] },
+  { id: 72, name: "مرمول", lat: 18.15, lng: 55.183, c: [0.5,0.52,5.56,5.54,5.36,0.28] },
+  { id: 73, name: "مسندم", lat: 26.177, lng: 56.248, c: [0.48,0.54,5.46,5.46,5.26,0.2] },
+  { id: 74, name: "مصنعة", lat: 23.787, lng: 57.646, c: [0.52,0.44,5.56,5.44,5.24,0.24] },
+  { id: 75, name: "مصيرة", lat: 20.68, lng: 58.898, c: [0.52,0.48,5.58,5.48,5.34,0.62] },
+  { id: 76, name: "مقشن", lat: 19.58, lng: 54.885, c: [0.54,0.52,5.52,5.44,5.38,0.3] },
+  { id: 77, name: "منح", lat: 22.797, lng: 57.6, c: [0.48,0.5,5.4,5.42,5.34,0.32] },
+  { id: 78, name: "نخل", lat: 23.407, lng: 57.833, c: [0.48,0.5,5.6,5.44,5.26,0.2] },
+  { id: 79, name: "نزوى", lat: 22.948, lng: 57.535, c: [0.52,0.46,5.48,5.52,5.6,0.3] },
+  { id: 80, name: "نمر", lat: 18.58, lng: 55.854, c: [0.46,0.42,5.42,5.54,5.38,0.36] },
+  { id: 81, name: "هرويل", lat: 18.06, lng: 54.633, c: [0.52,0.48,5.52,5.38,5.44,0.4] },
+  { id: 82, name: "هيماء", lat: 20.08, lng: 56.297, c: [0.5,0.52,5.48,5.48,5.32,0.28] },
+  { id: 83, name: "وادي بني خالد", lat: 22.502, lng: 59.116, c: [0.52,0.52,5.44,5.44,5.28,0.26] },
+  { id: 84, name: "وادي حيبي", lat: 23.932, lng: 56.549, c: [0.48,0.46,5.54,5.48,5.28,0.24] },
+  { id: 85, name: "ينقل", lat: 23.588, lng: 56.551, c: [0.52,0.54,5.5,5.46,5.28,0.26] },
+];
+
+/* ---------- محرك حساب المواقيت (بديل صفحة وزارة الأوقاف) ----------
+   الفجر 18° والعشاء 18° والعصر شافعي، ثم تصحيح تقريب خاص بكل مدينة وصلاة
+   مُعاير على جداول الوزارة (≈ 84% مطابقة تامة، والباقي فرق دقيقة واحدة غالبًا). */
+const PrayCalc = (() => {
+  const d2r = x => x * Math.PI / 180, r2d = x => x * 180 / Math.PI;
+  const dsin = x => Math.sin(d2r(x)), dcos = x => Math.cos(d2r(x)), dtan = x => Math.tan(d2r(x));
+  const fix = (a, b) => { a = a - b * Math.floor(a / b); return a < 0 ? a + b : a; };
+  function julian(y, m, d) { if (m <= 2) { y--; m += 12; } const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4); return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5; }
+  function sun(jd) {
+    const D = jd - 2451545.0, g = fix(357.529 + 0.98560028 * D, 360), q = fix(280.459 + 0.98564736 * D, 360);
+    const L = fix(q + 1.915 * dsin(g) + 0.020 * dsin(2 * g), 360), e = 23.439 - 0.00000036 * D;
+    const RA = r2d(Math.atan2(dcos(e) * dsin(L), dcos(L))) / 15;
+    return { decl: r2d(Math.asin(dsin(e) * dsin(L))), eqt: q / 15 - fix(RA, 24) };
+  }
+  const DEFAULT_C = [0.5, 0.5, 5.5, 5.5, 5.33, 0.28];
+  const KEYS = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"];
+  return function (date, lat, lng, c) {
+    const tz = 4; c = c || DEFAULT_C;
+    const jd = julian(date.getFullYear(), date.getMonth() + 1, date.getDate()) - lng / (15 * 24);
+    const mid = t => fix(12 - sun(jd + t).eqt, 24);
+    const angT = (ang, t, ccw) => { const dc = sun(jd + t).decl, T = r2d(Math.acos((-dsin(ang) - dsin(dc) * dsin(lat)) / (dcos(dc) * dcos(lat)))) / 15; return mid(t) + (ccw ? -T : T); };
+    const asrT = t => { const dc = sun(jd + t).decl; return angT(-r2d(Math.atan(1 / (1 + dtan(Math.abs(lat - dc))))), t); };
+    let t = { fajr: 5, sunrise: 6, dhuhr: 12, asr: 13, maghrib: 18, isha: 18 };
+    for (let i = 0; i < 2; i++) {
+      const p = {}; for (const k in t) p[k] = t[k] / 24;
+      t = { fajr: angT(18, p.fajr, true), sunrise: angT(0.833, p.sunrise, true), dhuhr: mid(p.dhuhr), asr: asrT(p.asr), maghrib: angT(0.833, p.maghrib), isha: angT(18, p.isha) };
+    }
+    const out = {};
+    KEYS.forEach((k, i) => { out[k] = Math.floor(fix(t[k] + tz - lng / 15, 24) * 60 + c[i]) * MIN; });
+    return out;
+  };
+})();
+
+/* ---------- OfficialPrayerTimesService.vb ---------- */
+const OFFICIAL_BASE_URL = "https://www.mara.gov.om/arabic/calendar_page2.asp";
+/* حساب محلي معاير على جداول الوزارة (بديل عند عدم توفر الخادم الوسيط أو انقطاع الإنترنت) */
+const LocalCalc = {
+  city(cityId) { return OMAN_CITIES.find(x => x.id === cityId) || null; },
+  hijriText(d) {
+    const h = hijriParts(d);
+    return `${AR_DAYS[d.getDay()]} ${d.getDate()} ${AR_MONTHS[d.getMonth()]} ${d.getFullYear()} ميلادى ${h.d} ${HIJRI_MONTHS[h.m - 1]} ${h.y} هجرى`;
+  },
+  day(c, d, withHijri) {
+    const t = PrayCalc(d, c.lat, c.lng, c.c);
+    return { City: c.name, CityId: c.id, GregorianDate: new Date(d), HijriDateText: withHijri ? this.hijriText(d) : "",
+      Fajr: t.fajr, Sunrise: t.sunrise, Dhuhr: t.dhuhr, Asr: t.asr, Maghrib: t.maghrib, Isha: t.isha, Source: "local" };
+  },
+};
+
+/* ---------- تحليل صفحة وزارة الأوقاف (مثل OfficialPrayerTimesService.vb) ---------- */
+const MaraParser = {
+  doc(html) { return new DOMParser().parseFromString(html, "text/html"); },
+  toMs(s, i) {
+    let [h, m] = s.split(":").map(Number);
+    if (i === 2 && h < 10) h += 12;            // الظهر
+    if (i >= 3 && h < 12) h += 12;             // العصر والمغرب والعشاء
+    return (h * 60 + m) * MIN;
+  },
+  month(html, year, month) {
+    const rows = [];
+    for (const tr of this.doc(html).querySelectorAll("tr")) {
+      const c = Array.from(tr.querySelectorAll("td")).map(x => x.textContent.trim());
+      if (c.length < 7) continue;
+      const dm = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(c[0]);
+      if (!dm || +dm[2] !== month || +dm[3] !== year) continue;
+      if (!c.slice(1, 7).every(v => /^\d{1,2}:\d{2}$/.test(v))) continue;
+      const t = c.slice(1, 7).map((v, i) => this.toMs(v, i));
+      rows.push({ GregorianDate: new Date(year, month - 1, +dm[1]),
+        Fajr: t[0], Sunrise: t[1], Dhuhr: t[2], Asr: t[3], Maghrib: t[4], Isha: t[5] });
+    }
+    return rows;
+  },
+  hijri(html) {
+    const text = (this.doc(html).body || {}).textContent || "";
+    const m = /([^\s\d]+\s+\d{1,2}\s+[^\s\d]+\s+\d{4}\s+ميلادى\s+\d{1,2}\s+[^\d]+?\s+\d{4}\s+هجرى)/.exec(text.replace(/\s+/g, " "));
+    return m ? m[1].trim() : "";
+  },
+  cities(html) {
+    const sel = this.doc(html).querySelector('select[name="CityID"]');
+    if (!sel) return [];
+    return Array.from(sel.options).map(o => ({ CityID: parseInt(o.value, 10), CityName: o.textContent.trim() }))
+      .filter(c => !isNaN(c.CityID) && c.CityName);
+  },
+};
+
+/* ---------- OfficialPrayerTimesService.vb ---------- */
+const OfficialSync = {
+  key: pathCombine(AppPaths.DataRoot, "Config", "official_sync.json"),
+  get() { try { return JSON.parse(Store.read(this.key)) || {}; } catch (e) { return {}; } },
+  set(o) { try { Store.write(this.key, JSON.stringify(Object.assign(this.get(), o))); } catch (e) {} },
+};
+class OfficialPrayerTimesService {
+  constructor(proxyUrl) {
+    if (proxyUrl === undefined) proxyUrl = new SettingsService().Load().ProxyUrl;
+    this.proxy = String(proxyUrl || "").trim();
+  }
+  get usesProxy() { return /^https?:\/\//i.test(this.proxy); }
+  async _get(query) {
+    if (navigator.onLine === false) throw new Error("لا يوجد اتصال بالإنترنت.");
+    const url = this.proxy + (this.proxy.indexOf("?") >= 0 ? "&" : "?") + query;
+    FileLogger.Info("GET " + url);
+    let ctrl = null, timer = null;
+    if (typeof AbortController === "function") { ctrl = new AbortController(); timer = setTimeout(() => ctrl.abort(), 20000); }
+    try {
+      const r = await fetch(url, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+      if (!r.ok) throw new Error("استجابة الخادم: " + r.status);
+      const buf = await r.arrayBuffer();
+      const utf = new TextDecoder("utf-8").decode(buf);   // صفحة الوزارة بترميز UTF-8
+      if (utf.indexOf("\uFFFD") < 0) return utf;
+      try { return new TextDecoder("windows-1256").decode(buf); } catch (e) { return utf; }
+    } catch (e) {
+      throw new Error(e && e.name === "AbortError" ? "انتهت مهلة الاتصال بالخادم." : (e && e.message) || "تعذر الاتصال بالخادم.");
+    } finally { if (timer) clearTimeout(timer); }
+  }
+  // يجلب الشهر كاملًا من الوزارة، ويعيد أيامه + سطر التاريخ الهجري
+  async FetchMonthOfficial(cityId, year, month, withHijriForDate) {
+    const q = `year=${year}&month=${month}&city=${cityId}` + (withHijriForDate ? "&d=" + dateKey(withHijriForDate) : "");
+    const html = await this._get(q);
+    const rows = MaraParser.month(html, year, month);
+    if (!rows.length) throw new Error("تعذر استخراج بيانات الشهر من الصفحة الرسمية.");
+    return { rows, hijri: MaraParser.hijri(html) };
+  }
+  async GetTodayPrayerTimesAsync(cityId) { return this.GetPrayerTimesAsync(cityId, today()); }
+  async GetPrayerTimesAsync(cityId, d) {
+    if (!this.usesProxy) {
+      const c = LocalCalc.city(cityId);
+      if (!c) throw new Error("تعذر استخراج بيانات اليوم من الصفحة الرسمية.");
+      return LocalCalc.day(c, d, true);
+    }
+    const m = await this.FetchMonthOfficial(cityId, d.getFullYear(), d.getMonth() + 1, d);
+    const row = m.rows.find(x => x.GregorianDate.getDate() === d.getDate());
+    if (!row) throw new Error("تعذر استخراج بيانات اليوم من الصفحة الرسمية.");
+    // حفظ الشهر كاملًا في التخزين السنوي ليُستخدم عند انقطاع الإنترنت
+    try {
+      const c = LocalCalc.city(cityId);
+      new YearlyPrayerTimesCacheService().SaveRange(cityId, c ? c.name : "", m.rows.map(x => Object.assign({ HijriDateText: "" }, x)), "official");
+    } catch (e) { FileLogger.Error("فشل حفظ شهر الوزارة: " + e.message); }
+    OfficialSync.set({ LastSuccessAt: Date.now(), LastCityId: cityId, LastError: "" });
+    return Object.assign({ City: "", CityId: cityId, HijriDateText: m.hijri || LocalCalc.hijriText(d), Source: "official" }, row);
+  }
+  async GetPrayerTimesForMonthAsync(cityId, year, month) {
+    if (this.usesProxy) return (await this.FetchMonthOfficial(cityId, year, month)).rows.map(x => Object.assign({ HijriDateText: "" }, x));
+    await new Promise(r => setTimeout(r, 120));
+    const c = LocalCalc.city(cityId);
+    if (!c) throw new Error("تعذر استخراج بيانات الشهر من الصفحة الرسمية.");
+    const res = [], days = new Date(year, month, 0).getDate();
+    for (let i = 1; i <= days; i++) res.push(LocalCalc.day(c, new Date(year, month - 1, i), false));
+    return res;
+  }
+  async GetCitiesAsync() {
+    if (this.usesProxy) {
+      const list = MaraParser.cities(await this._get("cities=1"));
+      if (list.length) return list;
+    }
+    return OMAN_CITIES.map(c => ({ CityID: c.id, CityName: c.name }));
+  }
+}
+
+/* ---------- YearlyPrayerTimesCacheService.vb ---------- */
+class YearlyPrayerTimesCacheService {
+  path(cityId) { return pathCombine(AppPaths.DataRoot, "PrayerTimesCache", "yearly-prayer-times-city-" + cityId + ".json"); }
+  LoadCache(cityId) {
+    const p = this.path(cityId);
+    if (!Store.exists(p)) return null;
+    try { const j = Store.read(p); if (!j || !j.trim()) return null; return JSON.parse(j); }
+    catch (ex) { FileLogger.Error("فشل قراءة ملف مواقيت السنة: " + ex.message); return null; }
+  }
+  // source: "official" (من موقع الوزارة) أو "local" (حساب محلي)
+  SaveRange(cityId, cityName, days, source) {
+    if (!days || !days.length) throw new Error("لا توجد مواقيت لحفظها.");
+    source = source || "official";
+    let cache = this.LoadCache(cityId);
+    // لا نخلط مواقيت رسمية مع محسوبة في نفس الملف
+    if (!cache || (cache.Source || "unknown") !== source) cache = { CityId: cityId, CityName: cityName, Items: [] };
+    cache.CityId = cityId; cache.CityName = cityName; cache.Source = source; cache.LastUpdatedAt = nowStamp();
+    cache.Items = cache.Items || [];
+    for (const p of days) {
+      const k = dateKey(p.GregorianDate);
+      cache.Items = cache.Items.filter(x => x.DateKey !== k);
+      cache.Items.push({ DateKey: k, GregorianDate: k, HijriDateText: p.HijriDateText || "",
+        Fajr: tsHHmm(p.Fajr), Sunrise: tsHHmm(p.Sunrise), Dhuhr: tsHHmm(p.Dhuhr),
+        Asr: tsHHmm(p.Asr), Maghrib: tsHHmm(p.Maghrib), Isha: tsHHmm(p.Isha) });
+    }
+    cache.Items.sort((a, b) => a.DateKey < b.DateKey ? -1 : 1);
+    Store.write(this.path(cityId), JSON.stringify(cache));
+  }
+  IsOfficial(cityId) { const c = this.LoadCache(cityId); return !!(c && c.Source === "official"); }
+  GetByDate(cityId, d, officialOnly) {
+    const cache = this.LoadCache(cityId);
+    if (!cache || !cache.Items) return null;
+    if (officialOnly && cache.Source !== "official") return null;
+    const it = cache.Items.find(x => x.DateKey === dateKey(d));
+    if (!it) return null;
+    return { City: cache.CityName, CityId: cache.CityId, GregorianDate: new Date(d), HijriDateText: it.HijriDateText,
+      Fajr: tsParse(it.Fajr), Sunrise: tsParse(it.Sunrise), Dhuhr: tsParse(it.Dhuhr),
+      Asr: tsParse(it.Asr), Maghrib: tsParse(it.Maghrib), Isha: tsParse(it.Isha) };
+  }
+  GetSummary(cityId) {
+    const c = this.LoadCache(cityId);
+    if (!c || !c.Items || !c.Items.length) return "لا توجد مواقيت سنوية محفوظة لهذه المدينة.";
+    const keys = c.Items.map(x => x.DateKey).sort();
+    const src = c.Source === "official" ? " (رسمي من الوزارة)" : " (محسوب — غير رسمي)";
+    return "المحفوظ: " + c.Items.length + " يوم" + src + " - من " + keys[0] + " إلى " + keys[keys.length - 1] + " - آخر تحديث: " + c.LastUpdatedAt;
+  }
+}
+
+/* ---------- نقل البيانات (تصدير/استيراد) ---------- */
+const DataTransferService = {
+  // لا يُصدَّر: الترخيص واسم الجهاز (خاصّان بالجهاز) والسجلات
+  isTransferable: k => !/\\license\.json$|\\machine-name$/.test(k) && !k.startsWith(AppPaths.LogsFolder),
+  Export() {
+    const files = {};
+    for (const k of Store.keys(AppPaths.DataRoot)) if (this.isTransferable(k)) files[k] = Store.read(k);
+    return { App: "TaimOfSalah", Type: "backup", Version: 1, ExportedAt: nowStamp(), Summary: this.summarize(files), Files: files };
+  },
+  summarize(files) {
+    let cities = 0, days = 0, manual = 0;
+    for (const [k, v] of Object.entries(files)) {
+      try {
+        if (/yearly-prayer-times-city-\d+\.json$/.test(k)) { const c = JSON.parse(v); if (c && c.Items && c.Items.length) { cities++; days += c.Items.length; } }
+        else if (/manual_prayer_times\.json$/.test(k)) manual = (JSON.parse(v).Entries || []).length;
+      } catch (e) {}
+    }
+    return { YearlyCities: cities, YearlyDays: days, ManualDays: manual };
+  },
+  Parse(text) {
+    let pkg; try { pkg = JSON.parse(text.replace(/^﻿/, "")); } catch (e) { throw new Error("ليس ملف JSON صحيحًا."); }
+    if (!pkg || pkg.App !== "TaimOfSalah" || typeof pkg.Files !== "object" || !pkg.Files) throw new Error("هذا الملف ليس نسخة بيانات من برنامج توقيت الصلاة.");
+    for (const [k, v] of Object.entries(pkg.Files)) {
+      if (!k.startsWith(AppPaths.DataRoot + "\\") || typeof v !== "string" || !this.isTransferable(k)) throw new Error("يحتوي الملف على عنصر غير معروف: " + k);
+      try { JSON.parse(v); } catch (e) { throw new Error("بيانات تالفة في: " + k.split("\\").pop()); }
+    }
+    pkg.Summary = this.summarize(pkg.Files);
+    return pkg;
+  },
+  // ملف السكربت السنوي (كل المدن): نحفظ مدينة واحدة فقط
+  ImportCity(pkg, cityId) {
+    const k = new YearlyPrayerTimesCacheService().path(cityId);
+    if (!pkg.Files[k]) return 0;
+    Store.write(k, pkg.Files[k]);
+    return 1;
+  },
+  Import(pkg) {
+    const entries = Object.entries(pkg.Files);
+    for (const [k, v] of entries) Store.write(k, v);
+    return entries.length;
+  },
+};
+
+/* ---------- ملف المواقيت التلقائي بجانب البرنامج (TaimOfSalah_data.json) ----------
+   عند استضافة البرنامج على الإنترنت: ضع ملف السكربت السنوي بجانبه بهذا الاسم،
+   فتحمّله كل الشاشات تلقائيًا (عند التشغيل وكل 12 ساعة) دون خادم وسيط. */
+const AutoDataFile = {
+  name: "TaimOfSalah_data.json",
+  markerKey: pathCombine(AppPaths.DataRoot, "Config", "auto_data.json"),
+  lastCheck: 0,
+  info() { try { return JSON.parse(Store.read(this.markerKey)) || {}; } catch (e) { return {}; } },
+  async check(cityId) {
+    this.lastCheck = Date.now();
+    if (!/^https?:$/.test(location.protocol)) return 0;
+    try {
+      const r = await fetch(this.name + "?t=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) return 0;
+      const pkg = DataTransferService.Parse(await r.text());
+      const stamp = String(pkg.ExportedAt || ""), prev = this.info();
+      if (stamp && stamp === prev.ExportedAt && cityId === prev.CityId) return 0;
+      // نحفظ مدينة الشاشة فقط (ملف كل المدن أكبر من سعة تخزين المتصفح)
+      const n = DataTransferService.ImportCity(pkg, cityId);
+      if (!n) return 0;
+      Store.write(this.markerKey, JSON.stringify({ ExportedAt: stamp, CityId: cityId, ImportedAt: nowStamp(), Cities: pkg.Summary.YearlyCities }));
+      FileLogger.Info("تم تحميل ملف المواقيت التلقائي للمدينة " + cityId + " (" + stamp + ")");
+      return n;
+    } catch (e) { FileLogger.Error("ملف المواقيت التلقائي: " + e.message); return 0; }
+  },
+};
+
+/* ---------- IqamaHelper.vb + PrayerHelper.vb ---------- */
+const IqamaHelper = {
+  ApplyIqamaTimes(d, s) {
+    d.FajrIqama = d.Fajr + s.FajrIqamaOffsetMinutes * MIN;
+    d.DhuhrIqama = d.Dhuhr + s.DhuhrIqamaOffsetMinutes * MIN;
+    d.AsrIqama = d.Asr + s.AsrIqamaOffsetMinutes * MIN;
+    d.MaghribIqama = d.Maghrib + s.MaghribIqamaOffsetMinutes * MIN;
+    d.IshaIqama = d.Isha + s.IshaIqamaOffsetMinutes * MIN;
+  },
+};
+const timeOfDay = d => d.getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+const dateOf = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+// إضافة TimeSpan إلى تاريخ (بالساعات المحلية مثل .NET)
+const addTs = (date, ms) => { const r = new Date(date); r.setHours(0, 0, 0, 0); r.setMilliseconds(ms); return r; };
+const PrayerHelper = {
+  GetNextPrayerName(p, now) {
+    const t = timeOfDay(now);
+    if (t < p.Fajr) return "الفجر"; if (t < p.Dhuhr) return "الظهر"; if (t < p.Asr) return "العصر";
+    if (t < p.Maghrib) return "المغرب"; if (t < p.Isha) return "العشاء"; return "الفجر";
+  },
+  GetNextPrayerTime(p, now) {
+    const t = timeOfDay(now);
+    if (t < p.Fajr) return p.Fajr; if (t < p.Dhuhr) return p.Dhuhr; if (t < p.Asr) return p.Asr;
+    if (t < p.Maghrib) return p.Maghrib; if (t < p.Isha) return p.Isha; return p.Fajr;
+  },
+  GetCountdown(p, now) {
+    let next = addTs(dateOf(now), this.GetNextPrayerTime(p, now));
+    if (next <= now) next = addTs(dateAdd(dateOf(now), DAY), this.GetNextPrayerTime(p, now));
+    return next - now;
+  },
+};
+
+/* ---------- MessageBox (نافذة رسائل ويندوز) ---------- */
+const MB_ICONS = {
+  Warning: '<svg width="32" height="32" viewBox="0 0 32 32"><path d="M16 2 31 29H1z" fill="#FFCC00" stroke="#C79A00"/><rect x="14.5" y="11" width="3" height="10" fill="#000"/><rect x="14.5" y="23" width="3" height="3" fill="#000"/></svg>',
+  Information: '<svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#1E74D3"/><rect x="14.3" y="13" width="3.4" height="11" fill="#fff"/><circle cx="16" cy="9" r="2" fill="#fff"/></svg>',
+  Error: '<svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#E81123"/><path d="M10 10 22 22M22 10 10 22" stroke="#fff" stroke-width="3"/></svg>',
+  Question: '<svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#1E74D3"/><text x="16" y="23" font-size="20" font-weight="700" text-anchor="middle" fill="#fff" font-family="Segoe UI,Arial">?</text></svg>',
+};
+/* ---------- هندسة الشاشة: تلقائي / أفقي / عمودي / تدوير 90° ---------- */
+const Display = {
+  mode: "auto",
+  geom() {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const rot = this.mode === "rotate-right" ? 90 : this.mode === "rotate-left" ? -90 : 0;
+    return { vw, vh, rot, ew: rot ? vh : vw, eh: rot ? vw : vh };
+  },
+  transform(w, h, s) {
+    const g = this.geom();
+    return `translate(${g.vw / 2}px,${g.vh / 2}px) rotate(${g.rot}deg) scale(${s}) translate(${-w / 2}px,${-h / 2}px)`;
+  },
+};
+
+const isEditable = el => el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !/^(checkbox|radio|button|file|date)$/i.test(el.type)));
+const isBackKey = e => e.key === "Escape" || e.key === "GoBack" || e.key === "BrowserBack" || e.keyCode === 10009 || e.keyCode === 461 ||
+  (e.key === "Backspace" && !isEditable(document.activeElement));
+
+const WinMgr = {
+  layer: document.getElementById("windows"),
+  stack: [],
+  area: { w: window.innerWidth, h: window.innerHeight },
+  layout() {
+    // تكبير النوافذ على الشاشات الكبيرة (التلفزيون) مع دعم التدوير
+    const g = Display.geom(), z = Math.max(1, Math.min(g.ew / 1280, g.eh / 860));
+    this.area = { w: g.ew / z, h: g.eh / z };
+    this.layer.style.width = this.area.w + "px"; this.layer.style.height = this.area.h + "px";
+    this.layer.style.transform = Display.transform(this.area.w, this.area.h, z);
+    this.stack.forEach(x => x.reposition && x.reposition());
+  },
+  open(el, opts) {
+    opts = opts || {};
+    const shade = document.createElement("div"); shade.className = "modal-shade";
+    this.layer.appendChild(shade); this.layer.appendChild(el);
+    this.stack.push({ el, shade, onCancel: opts.onCancel, reposition: opts.reposition });
+    if (opts.reposition) opts.reposition();
+    setTimeout(() => { if (!el.contains(document.activeElement)) { const f = this.focusables(el)[0]; if (f) f.focus(); } }, 0);
+  },
+  close(el) {
+    const i = this.stack.findIndex(x => x.el === el); if (i < 0) return;
+    const { shade } = this.stack[i]; this.stack.splice(i, 1); el.remove(); shade.remove();
+    const top = this.stack[this.stack.length - 1];
+    if (top) { const f = this.focusables(top.el)[0]; if (f && !top.el.contains(document.activeElement)) f.focus(); }
+    else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  },
+  focusables(root) {
+    return Array.from(root.querySelectorAll('button:not([disabled]),select,input:not([type=hidden]):not([hidden]),textarea,a[href]'))
+      .filter(x => x.offsetParent !== null && !x.closest(".titlebar"));
+  },
+  // تنقل بالأسهم وزر الرجوع (ريموت التلفزيون)
+  onKey(e) {
+    const top = this.stack[this.stack.length - 1];
+    if (!top) return;
+    if (isBackKey(e)) { e.preventDefault(); e.stopPropagation(); if (top.onCancel) top.onCancel(); return; }
+    const k = e.key, a = document.activeElement;
+    if (!/^Arrow(Up|Down|Left|Right)$/.test(k)) return;
+    if (isEditable(a) && (k === "ArrowLeft" || k === "ArrowRight")) return;
+    if (a && a.tagName === "TEXTAREA" && !a.readOnly) return;
+    const list = this.focusables(top.el); if (!list.length) return;
+    e.preventDefault();
+    let i = list.indexOf(a);
+    const next = k === "ArrowDown" || k === "ArrowLeft";   // الواجهة من اليمين لليسار
+    i = i < 0 ? 0 : (i + (next ? 1 : -1) + list.length) % list.length;
+    list[i].focus();
+    if (list[i].scrollIntoView) list[i].scrollIntoView({ block: "nearest" });
+  },
+  get any() { return this.stack.length > 0; },
+};
+document.addEventListener("keydown", e => WinMgr.onKey(e), true);
+window.addEventListener("resize", () => WinMgr.layout());
+WinMgr.layout();
+
+function positionWindow(win, w, h, minW, minH) {
+  // نفس منطق *_Loaded: تقييد الحجم بمنطقة العمل ثم التوسيط
+  const wa = WinMgr.area;
+  if (w > wa.w) w = Math.max(wa.w - 20, minW);
+  if (h > wa.h) h = Math.max(wa.h - 20, minH);
+  w = Math.min(w, wa.w); h = Math.min(h, wa.h);
+  win.style.width = w + "px"; win.style.height = h + "px";
+  win.style.left = (wa.w - w) / 2 + "px"; win.style.top = (wa.h - h) / 2 + "px";
+}
+function MessageBoxShow(text, caption, buttons, icon) {
+  buttons = buttons || "OK"; icon = icon || "Information";
+  return new Promise(resolve => {
+    const win = document.createElement("div"); win.className = "win mb";
+    win.innerHTML = `<div class="titlebar"><div class="ttl"></div><div class="x">✕</div></div>
+      <div class="mb-body">${MB_ICONS[icon] || ""}<div class="msg"></div></div><div class="mb-foot"></div>`;
+    win.querySelector(".ttl").textContent = caption;
+    win.querySelector(".msg").textContent = text;
+    const foot = win.querySelector(".mb-foot");
+    const done = r => { WinMgr.close(win); resolve(r); };
+    const defs = buttons === "YesNo" ? [["لا", "No"], ["نعم", "Yes"]] : [["موافق", "OK"]];
+    defs.forEach(([label, val]) => { const b = document.createElement("button"); b.className = "wbtn"; b.textContent = label; b.onclick = () => done(val); foot.appendChild(b); });
+    win.querySelector(".x").onclick = () => done(buttons === "YesNo" ? null : "OK");
+    if (buttons === "YesNo") win.querySelector(".x").style.visibility = "hidden";
+    WinMgr.open(win, { onCancel: () => done(buttons === "YesNo" ? "No" : "OK") });
+    foot.lastChild.focus();
+  });
+}
+
+/* ---------- قاعدة نافذة WPF (ShowDialog) ---------- */
+function createDialog({ title, width, height, minW, minH, bg }) {
+  const win = document.createElement("div"); win.className = "win"; win.style.background = bg;
+  win.innerHTML = `<div class="titlebar"><div class="ttl"></div><div class="x">✕</div></div><div class="win-body"></div>`;
+  win.querySelector(".ttl").textContent = title;
+  let resolveFn;
+  const result = new Promise(r => (resolveFn = r));
+  const api = {
+    el: win, body: win.querySelector(".win-body"), result,
+    close(dialogResult) { WinMgr.close(win); resolveFn(!!dialogResult); },
+  };
+  win.querySelector(".x").onclick = () => api.close(false);
+  WinMgr.open(win, { onCancel: () => api.close(false), reposition: () => positionWindow(win, width, height, minW, minH) });
+  return api;
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function numericOnly(input) {
+  input.addEventListener("beforeinput", e => { if (e.data != null && !/^[0-9]+$/.test(e.data)) e.preventDefault(); });
+  input.addEventListener("paste", e => { const t = (e.clipboardData || window.clipboardData).getData("text"); if (!/^[0-9]+$/.test(t)) e.preventDefault(); });
+  input.addEventListener("drop", e => e.preventDefault());
+}
+
+/* ---------- SettingsWindow.xaml(.vb) ---------- */
+function ShowSettingsWindow() {
+  const settingsService = new SettingsService(), cityCatalog = new CityCatalogService();
+  const official = new OfficialPrayerTimesService(), yearly = new YearlyPrayerTimesCacheService();
+  const dlg = createDialog({ title: "الإعدادات", width: 620, height: 760, minW: 400, minH: 500, bg: "#07191A" });
+  const prayers = [["Fajr", "الفجر"], ["Dhuhr", "الظهر"], ["Asr", "العصر"], ["Maghrib", "المغرب"], ["Isha", "العشاء"]];
+  dlg.body.innerHTML = `
+    <div class="w-head"><div class="h1">إعدادات البرنامج</div><div class="h2" style="font-size:16px">تعديل المدينة، نص الشريط، والإقامة</div></div>
+    <div></div>
+    <div class="w-scroll"><div>
+      <div class="sec" style="background:#143B36">
+        <div style="font-size:18px;color:#E6D9C3;margin-bottom:8px">اختر المدينة</div>
+        <select class="wcombo" id="cmbCities" style="height:42px;font-size:18px"></select>
+      </div>
+      <div class="sec" style="background:#17302E">
+        <div style="font-size:20px;font-weight:600;color:#FFF8E7;text-align:center;margin-bottom:12px">التخزين السنوي للمواقيت</div>
+        <div style="font-size:15px;color:#E6D9C3;margin-bottom:12px">يقوم هذا الزر بجلب مواقيت 12 شهرًا للمدينة المختارة وحفظها في الجهاز لاستخدامها عند انقطاع الإنترنت.</div>
+        <button class="wbtn" id="btnDownloadYearPrayerTimes" style="height:42px;font-size:17px;width:100%;margin:0 0 10px 0">تحميل مواقيت سنة كاملة</button>
+        <div id="txtYearCacheStatus" style="font-size:14px;color:#C9B991">لم يتم فحص التخزين السنوي بعد.</div>
+        <div style="border-top:1px solid #2A4A47;margin:14px 0 12px"></div>
+        <div style="font-size:15px;color:#E6D9C3;margin-bottom:10px">نقل البيانات إلى ملف: يحفظ مواقيت السنة لكل المدن مع الإعدادات والمواقيت اليدوية في ملف واحد يمكن نقله إلى جهاز أو متصفح آخر.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;grid-gap:10px">
+          <button class="wbtn" id="btnExportData" style="height:42px;font-size:16px;margin:0">تصدير البيانات إلى ملف</button>
+          <button class="wbtn" id="btnImportData" style="height:42px;font-size:16px;margin:0">استيراد البيانات من ملف</button>
+        </div>
+        <input type="file" id="fileImport" accept=".json,application/json" hidden>
+      </div>
+      <div class="sec" style="background:#143B36">
+        <div style="font-size:20px;font-weight:600;color:#FFF8E7;text-align:center;margin-bottom:12px">التحديث من موقع وزارة الأوقاف</div>
+        <div style="font-size:15px;color:#E6D9C3;margin-bottom:10px">ضع رابط الخادم الوسيط ليجلب البرنامج المواقيت الرسمية عند التشغيل وكل 12 ساعة. اتركه فارغًا لاستخدام الحساب المحلي فقط.</div>
+        <input class="wtxt" id="txtProxyUrl" placeholder="https://mara-proxy.example.workers.dev" style="height:38px;font-size:15px;direction:ltr;text-align:left">
+        <button class="wbtn" id="btnTestProxy" style="height:40px;font-size:16px;width:100%;margin:10px 0 8px 0">اختبار الاتصال بموقع الوزارة</button>
+        <div id="txtSyncStatus" style="font-size:14px;color:#C9B991;white-space:pre-line"></div>
+      </div>
+      <div class="sec" style="background:#17302E">
+        <div style="font-size:18px;color:#E6D9C3;margin-bottom:8px">نص شريط التمرير</div>
+        <textarea class="wtxt" id="txtTickerText" style="height:90px;font-size:16px"></textarea>
+      </div>
+      <div class="sec" style="background:#122625">
+        <div style="font-size:20px;font-weight:600;color:#FFF8E7;text-align:center;margin-bottom:14px">دقائق الإقامة بعد الأذان</div>
+        <div style="display:grid;grid-template-columns:1fr 120px;grid-auto-rows:44px;align-items:center">
+          ${prayers.map(([k, n]) => `<div style="font-size:18px;color:#E6D9C3">${n}</div>
+            <input class="wtxt" id="txt${k}Iqama" inputmode="numeric" style="height:34px;font-size:18px;text-align:center">`).join("")}
+        </div>
+      </div>
+      <div class="sec" style="background:#17302E">
+        <div style="font-size:20px;font-weight:600;color:#FFF8E7;text-align:center;margin-bottom:12px">شاشة العرض</div>
+        <div style="font-size:18px;color:#E6D9C3;margin-bottom:8px">اتجاه العرض</div>
+        <select class="wcombo" id="cmbScreenMode" style="height:42px;font-size:17px">
+          <option value="auto">تلقائي حسب الشاشة</option>
+          <option value="landscape">أفقي (تلفزيون / شاشة عريضة)</option>
+          <option value="portrait">عمودي</option>
+          <option value="rotate-right">تلفزيون مثبت رأسيًا (تدوير لليمين)</option>
+          <option value="rotate-left">تلفزيون مثبت رأسيًا (تدوير لليسار)</option>
+        </select>
+        <button class="wbtn" id="btnFullscreen" style="height:42px;font-size:16px;width:100%;margin:12px 0 0 0">تشغيل ملء الشاشة</button>
+        <div style="font-size:14px;color:#C9B991;margin-top:10px">أزرار الريموت في الشاشة الرئيسية: OK = ملء الشاشة، 1 أو الأحمر = الإعدادات، 2 أو الأخضر = المواقيت اليدوية، رجوع = إغلاق النافذة.</div>
+      </div>
+      <div class="sec" style="background:#143B36">
+        <div style="font-size:20px;font-weight:600;color:#FFF8E7;text-align:center;margin-bottom:12px">وضع المواقيت اليدوية</div>
+        <label class="wchk" style="font-size:18px;color:#E6D9C3;margin-bottom:8px"><input type="checkbox" id="chkUseManualPrayerTimes">تفعيل استخدام المواقيت اليدوية</label>
+        <label class="wchk" style="font-size:18px;color:#E6D9C3"><input type="checkbox" id="chkPreferManualOverInternet">استخدام المواقيت اليدوية قبل الإنترنت</label>
+      </div>
+    </div></div>
+    <div class="btns">
+      <button class="wbtn" id="btnSave" style="width:120px;height:42px">حفظ</button>
+      <button class="wbtn" id="btnCancel" style="width:120px;height:42px">إلغاء</button>
+    </div>`;
+  const $ = id => dlg.body.querySelector("#" + id);
+  const cmb = $("cmbCities"), status = $("txtYearCacheStatus"), btnYear = $("btnDownloadYearPrayerTimes");
+
+  // LoadData
+  const settings = settingsService.Load();
+  const cities = cityCatalog.LoadCities();
+  cmb.innerHTML = cities.map(c => `<option value="${c.CityID}">${esc(c.CityName)}</option>`).join("");
+  cmb.selectedIndex = -1;
+  if (cities.length > 0 && cities.some(c => c.CityID === settings.DefaultCityId)) cmb.value = String(settings.DefaultCityId);
+  const selectedCity = () => cmb.selectedIndex < 0 ? null : cities[cmb.selectedIndex];
+  const updateYearCacheStatus = () => {
+    try { const c = selectedCity(); status.textContent = c ? yearly.GetSummary(c.CityID) : "اختر المدينة أولًا لعرض حالة التخزين السنوي."; }
+    catch (ex) { status.textContent = "تعذر قراءة حالة التخزين السنوي."; FileLogger.Error("فشل عرض حالة التخزين السنوي: " + ex.message); }
+  };
+  updateYearCacheStatus();
+  prayers.forEach(([k]) => { const el = $(`txt${k}Iqama`); el.value = String(settings[k + "IqamaOffsetMinutes"]); numericOnly(el); });
+  $("txtTickerText").value = settings.TickerText;
+  $("chkUseManualPrayerTimes").checked = settings.UseManualPrayerTimes;
+  $("chkPreferManualOverInternet").checked = settings.PreferManualOverInternet;
+  $("cmbScreenMode").value = settings.ScreenMode || "auto";
+  $("txtProxyUrl").value = settings.ProxyUrl || "";
+  const SRC = { official: "موقع الوزارة (رسمي)", local: "حساب محلي معاير على جداول الوزارة", cache: "مواقيت الوزارة المحفوظة (رسمي)", manual: "المواقيت اليدوية", fallback: "قيم احتياطية ثابتة" };
+  const fmtStamp = ms => { const d = new Date(ms); return dateKey(d) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes()); };
+  const updateSyncStatus = () => {
+    const sync = OfficialSync.get(), lines = [];
+    lines.push("مصدر المواقيت الحالية: " + (SRC[MainWindow.source] || "—"));
+    lines.push("آخر تحديث ناجح من الوزارة: " + (sync.LastSuccessAt ? fmtStamp(sync.LastSuccessAt) : "لم يتم بعد"));
+    if (sync.LastError && (!sync.LastSuccessAt || sync.LastErrorAt > sync.LastSuccessAt)) lines.push("آخر خطأ: " + sync.LastError);
+    const ad = AutoDataFile.info();
+    if (ad.ImportedAt) lines.push("ملف المواقيت التلقائي (TaimOfSalah_data.json): تاريخه " + ad.ExportedAt + " — استُورد " + ad.ImportedAt);
+    $("txtSyncStatus").textContent = lines.join("\n");
+  };
+  updateSyncStatus();
+  $("btnTestProxy").onclick = async () => {
+    const url = $("txtProxyUrl").value.trim(), c = selectedCity();
+    if (!/^https?:\/\//i.test(url)) { await MessageBoxShow("الرجاء إدخال رابط صحيح يبدأ بـ https://", "تنبيه", "OK", "Warning"); return; }
+    const btn = $("btnTestProxy"); btn.disabled = true; $("txtSyncStatus").textContent = "جاري الاتصال بموقع الوزارة...";
+    try {
+      const svc = new OfficialPrayerTimesService(url), d = today(), cid = c ? c.CityID : settings.DefaultCityId;
+      const m = await svc.FetchMonthOfficial(cid, d.getFullYear(), d.getMonth() + 1, d);
+      const row = m.rows.find(x => x.GregorianDate.getDate() === d.getDate()) || m.rows[0];
+      const t = ms => fmt12(addTs(today(), ms));
+      await MessageBoxShow(`تم الاتصال بموقع الوزارة بنجاح.\nالمدينة: ${c ? c.CityName : settings.DefaultCityName} — عدد أيام الشهر: ${m.rows.length}\n\nمواقيت اليوم:\nالفجر ${t(row.Fajr)}  الشروق ${t(row.Sunrise)}  الظهر ${t(row.Dhuhr)}\nالعصر ${t(row.Asr)}  المغرب ${t(row.Maghrib)}  العشاء ${t(row.Isha)}\n\n${m.hijri}`, "نجاح", "OK", "Information");
+    } catch (ex) {
+      await MessageBoxShow("تعذر الاتصال بموقع الوزارة عبر الخادم الوسيط.\n" + ex.message, "خطأ", "OK", "Error");
+    } finally { btn.disabled = false; updateSyncStatus(); }
+  };
+  $("btnFullscreen").onclick = () => Screenfull.enter();
+  cmb.addEventListener("change", updateYearCacheStatus);
+
+  btnYear.onclick = async () => {
+    const c = selectedCity();
+    if (!c) { await MessageBoxShow("الرجاء اختيار مدينة أولًا.", "تنبيه", "OK", "Warning"); return; }
+    const official = new OfficialPrayerTimesService($("txtProxyUrl").value);
+    if (!official.usesProxy) {
+      await MessageBoxShow("تحميل مواقيت الوزارة من داخل البرنامج يحتاج رابط الخادم الوسيط (في قسم «التحديث من موقع وزارة الأوقاف»).\n\nبدون خادم: شغّل سكربت «mara-yearly-download.js» على موقع الوزارة، ثم استورد الملف الناتج بزر «استيراد البيانات من ملف»، أو ضعه بجانب البرنامج على الاستضافة باسم TaimOfSalah_data.json ليُحمَّل تلقائيًا.", "تنبيه", "OK", "Information");
+      return;
+    }
+    const confirm = await MessageBoxShow(
+      "سيتم تحميل مواقيت 12 شهرًا للمدينة المختارة: " + c.CityName + "\nقد تستغرق العملية بعض الوقت حسب سرعة الإنترنت.\nهل تريد المتابعة؟",
+      "تأكيد تحميل المواقيت", "YesNo", "Question");
+    if (confirm !== "Yes") return;
+    btnYear.disabled = true; status.textContent = "جاري بدء التحميل...";
+    try {
+      const all = [];
+      const start = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+      for (let i = 0; i <= 11; i++) {
+        const md = new Date(start.getFullYear(), start.getMonth() + i, 1);
+        status.textContent = `جاري تحميل شهر ${md.getMonth() + 1}/${md.getFullYear()} ...`;
+        const days = await official.GetPrayerTimesForMonthAsync(c.CityID, md.getFullYear(), md.getMonth() + 1);
+        if (days && days.length) all.push(...days);
+        await new Promise(r => setTimeout(r, 400));
+      }
+      if (!all.length) { await MessageBoxShow("لم يتم تحميل أي بيانات من المصدر الرسمي.", "تنبيه", "OK", "Warning"); return; }
+      yearly.SaveRange(c.CityID, c.CityName, all, "official");
+      status.textContent = yearly.GetSummary(c.CityID);
+      await MessageBoxShow("تم تحميل وحفظ مواقيت السنة بنجاح.\nعدد الأيام المحفوظة: " + all.length, "نجاح", "OK", "Information");
+    } catch (ex) {
+      FileLogger.Error("فشل تحميل مواقيت السنة: " + ex.message);
+      await MessageBoxShow("فشل تحميل مواقيت السنة.\n" + ex.message, "خطأ", "OK", "Error");
+    } finally { btnYear.disabled = false; updateYearCacheStatus(); }
+  };
+
+  $("btnExportData").onclick = async () => {
+    try {
+      const pkg = DataTransferService.Export();
+      const y = pkg.Summary.YearlyDays;
+      if (!Object.keys(pkg.Files).length) { await MessageBoxShow("لا توجد بيانات لتصديرها.", "تنبيه", "OK", "Warning"); return; }
+      const d = new Date(), name = `TaimOfSalah_backup_${dateKey(d)}.json`;
+      const blob = new Blob([JSON.stringify(pkg, null, 1)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      FileLogger.Info("تم تصدير البيانات إلى: " + name);
+      await MessageBoxShow(`تم تصدير البيانات إلى الملف:\n${name}\n\nمواقيت السنة: ${pkg.Summary.YearlyCities} مدينة (${y} يوم)\nالمواقيت اليدوية: ${pkg.Summary.ManualDays} يوم`, "نجاح", "OK", "Information");
+    } catch (ex) { FileLogger.Error("فشل التصدير: " + ex.message); await MessageBoxShow("فشل تصدير البيانات: " + ex.message, "خطأ", "OK", "Error"); }
+  };
+  $("btnImportData").onclick = () => $("fileImport").click();
+  $("fileImport").onchange = async e => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    let pkg;
+    try { pkg = DataTransferService.Parse(await f.text()); }
+    catch (ex) { await MessageBoxShow("الملف غير صالح: " + ex.message, "خطأ", "OK", "Error"); return; }
+    if (pkg.Type === "mara-year") {
+      // ملف سكربت الوزارة (كل المدن) → نستورد مدينة الشاشة فقط
+      const c = selectedCity() || { CityID: settings.DefaultCityId, CityName: settings.DefaultCityName };
+      const n = DataTransferService.ImportCity(pkg, c.CityID);
+      if (!n) { await MessageBoxShow("الملف لا يحتوي على مواقيت لمدينة " + c.CityName + ".", "تنبيه", "OK", "Warning"); return; }
+      FileLogger.Info("تم استيراد مواقيت الوزارة لمدينة " + c.CityName + " من: " + f.name);
+      await MessageBoxShow(`تم استيراد مواقيت وزارة الأوقاف لمدينة ${c.CityName}.\n${yearly.GetSummary(c.CityID)}\n\nملاحظة: يُحفظ في الجهاز مواقيت المدينة المختارة فقط. إذا غيّرت المدينة فاختر المدينة الجديدة أولًا ثم أعد استيراد الملف نفسه.`, "نجاح", "OK", "Information");
+      dlg.close(true);
+      return;
+    }
+    const s = pkg.Summary || {};
+    const ok = await MessageBoxShow(
+      `سيتم استيراد البيانات من الملف: ${f.name}\nتاريخ التصدير: ${pkg.ExportedAt || "غير معروف"}\nمواقيت السنة: ${s.YearlyCities || 0} مدينة (${s.YearlyDays || 0} يوم)\nالمواقيت اليدوية: ${s.ManualDays || 0} يوم\n\nستُستبدل البيانات الحالية بالبيانات الموجودة في الملف. هل تريد المتابعة؟`,
+      "تأكيد الاستيراد", "YesNo", "Question");
+    if (ok !== "Yes") return;
+    try {
+      const n = DataTransferService.Import(pkg);
+      FileLogger.Info("تم استيراد " + n + " ملف من: " + f.name);
+      await MessageBoxShow("تم استيراد البيانات بنجاح.\nسيتم تحديث الشاشة الرئيسية الآن.", "نجاح", "OK", "Information");
+      dlg.close(true);
+    } catch (ex) { FileLogger.Error("فشل الاستيراد: " + ex.message); await MessageBoxShow("فشل استيراد البيانات: " + ex.message, "خطأ", "OK", "Error"); }
+  };
+
+  $("btnSave").onclick = async () => {
+    const c = selectedCity();
+    if (!c) { await MessageBoxShow("الرجاء اختيار مدينة.", "تنبيه", "OK", "Warning"); return; }
+    const vals = {};
+    for (const [k, n] of prayers) {
+      const s = $(`txt${k}Iqama`).value.trim();
+      const v = /^[+-]?\d+$/.test(s) ? parseInt(s, 10) : NaN;
+      if (isNaN(v) || v < 0 || v > 2147483647) { await MessageBoxShow(`قيمة إقامة ${n} غير صحيحة.`, "تنبيه", "OK", "Warning"); return; }
+      vals[k] = v;
+    }
+    try {
+      settings.DefaultCityId = c.CityID; settings.DefaultCityName = c.CityName;
+      for (const [k] of prayers) settings[k + "IqamaOffsetMinutes"] = vals[k];
+      settings.TickerText = $("txtTickerText").value.trim();
+      settings.UseManualPrayerTimes = $("chkUseManualPrayerTimes").checked;
+      settings.PreferManualOverInternet = $("chkPreferManualOverInternet").checked;
+      settings.ScreenMode = $("cmbScreenMode").value;
+      const proxy = $("txtProxyUrl").value.trim();
+      if (proxy && !/^https?:\/\//i.test(proxy)) { await MessageBoxShow("رابط الخادم الوسيط غير صحيح.", "تنبيه", "OK", "Warning"); return; }
+      if (proxy !== (settings.ProxyUrl || "")) OfficialSync.set({ LastAttemptAt: 0 });
+      settings.ProxyUrl = proxy;
+      settingsService.Save(settings);
+      await MessageBoxShow("تم حفظ الإعدادات بنجاح.", "نجاح", "OK", "Information");
+      dlg.close(true);
+    } catch (ex) { await MessageBoxShow("فشل حفظ الإعدادات: " + ex.message, "خطأ", "OK", "Error"); }
+  };
+  $("btnCancel").onclick = () => dlg.close(false);
+  return dlg.result;
+}
+
+/* ---------- ManualPrayerTimesWindow.xaml(.vb) ---------- */
+function ShowManualPrayerTimesWindow() {
+  const service = new ManualPrayerTimesService(), settings = new SettingsService().Load();
+  const dlg = createDialog({ title: "إدخال المواقيت يدويًا", width: 600, height: 700, minW: 400, minH: 500, bg: "#07191A" });
+  const rows = [["Fajr", "الفجر"], ["Sunrise", "الشروق"], ["Dhuhr", "الظهر"], ["Asr", "العصر"], ["Maghrib", "المغرب"], ["Isha", "العشاء"]];
+  const hours = Array.from({ length: 12 }, (_, i) => pad2(i + 1)), minutes = Array.from({ length: 60 }, (_, i) => pad2(i));
+  const combo = (id, items, mid) => `<select class="wcombo mcombo" id="${id}" style="${mid ? "margin:0 6px;" : ""}">${items.map(x => `<option>${x}</option>`).join("")}</select>`;
+  dlg.body.innerHTML = `
+    <style>
+      .mcombo{height:36px;font-size:16px;background:#F7F5EF;border-color:#C8B98A;padding:4px;color:#1A1A1A}
+      .mcombo:hover{background:#F7F5EF;border-color:#9e8f5f}
+      .pbtn{width:130px;height:42px;margin:8px;font-size:18px;font-weight:600;color:#FFF8E7;background:#1B4741;border:1px solid #2E6C65;border-radius:14px;cursor:pointer;font-family:inherit}
+      .mlbl{font-size:18px;color:#E6D9C3}
+    </style>
+    <div class="w-head"><div class="h1">إدخال المواقيت يدويًا</div><div class="h2" style="font-size:15px">استخدم هذه الشاشة عند الحاجة إلى مواقيت احتياطية بدون إنترنت</div></div>
+    <div></div>
+    <div class="w-scroll"><div>
+      <div style="border-radius:18px;padding:18px;border:1px solid #244C49;background:#10292A">
+        <div style="display:grid;grid-template-columns:1fr 250px;grid-auto-rows:48px;align-items:center">
+          <div class="mlbl">التاريخ</div>
+          <input type="date" class="wtxt" id="dpDate" style="height:36px;font-size:14px">
+          ${rows.map(([k, n]) => `<div class="mlbl">${n}</div>
+            <div style="display:grid;grid-template-columns:75px 75px 75px">${combo(`cmb${k}Hour`, hours)}${combo(`cmb${k}Minute`, minutes, true)}${combo(`cmb${k}Period`, ["ص", "م"])}</div>`).join("")}
+        </div>
+      </div>
+      <div style="background:#143B36;border-radius:16px;padding:14px;margin-top:14px;font-size:15px;color:#E6D9C3;text-align:center">ملاحظة: يجب أن تكون الأوقات مرتبة منطقيًا من الفجر حتى العشاء. تستخدم هذه المواقيت كخيار احتياطي أو عند تفعيل الوضع اليدوي.</div>
+    </div></div>
+    <div class="btns"><button class="pbtn" id="btnSave">حفظ</button><button class="pbtn" id="btnCancel">إلغاء</button></div>`;
+  const $ = id => dlg.body.querySelector("#" + id);
+  const dp = $("dpDate");
+  const setRow = (k, h, m, p) => { $(`cmb${k}Hour`).value = h; $(`cmb${k}Minute`).value = m; $(`cmb${k}Period`).value = p; };
+  const setDefaults = () => {
+    setRow("Fajr", "05", "00", "ص"); setRow("Sunrise", "06", "15", "ص"); setRow("Dhuhr", "12", "20", "م");
+    setRow("Asr", "03", "45", "م"); setRow("Maghrib", "06", "20", "م"); setRow("Isha", "07", "35", "م");
+  };
+  const setFromString = (k, v) => {
+    if (!v || !v.trim()) return; let ms; try { ms = tsParse(v); } catch (e) { return; }
+    const h24 = Math.floor(ms / 3600000) % 24, mi = Math.floor(ms / 60000) % 60;
+    let h12, p; if (h24 === 0) { h12 = 12; p = "ص"; } else if (h24 < 12) { h12 = h24; p = "ص"; } else if (h24 === 12) { h12 = 12; p = "م"; } else { h12 = h24 - 12; p = "م"; }
+    setRow(k, pad2(h12), pad2(mi), p);
+  };
+  const loadSaved = () => {
+    if (!dp.value) return;
+    const [y, m, d] = dp.value.split("-").map(Number);
+    const entry = service.GetEntryByDate(new Date(y, m - 1, d));
+    if (!entry) { setDefaults(); return; }
+    rows.forEach(([k]) => setFromString(k, entry[k]));
+  };
+  const getTime = k => {
+    const h12 = parseInt($(`cmb${k}Hour`).value, 10), mi = parseInt($(`cmb${k}Minute`).value, 10), p = $(`cmb${k}Period`).value;
+    const h24 = p === "ص" ? (h12 === 12 ? 0 : h12) : (h12 === 12 ? 12 : h12 + 12);
+    return (h24 * 60 + mi) * MIN;
+  };
+  dp.value = dateKey(today());
+  loadSaved();
+  dp.addEventListener("change", loadSaved);
+
+  $("btnSave").onclick = async () => {
+    if (!dp.value) { await MessageBoxShow("الرجاء اختيار التاريخ.", "تنبيه", "OK", "Warning"); return; }
+    const t = {}; rows.forEach(([k]) => (t[k] = getTime(k)));
+    if (!(t.Fajr < t.Sunrise && t.Sunrise < t.Dhuhr && t.Dhuhr < t.Asr && t.Asr < t.Maghrib && t.Maghrib < t.Isha)) {
+      await MessageBoxShow("ترتيب الأوقات غير صحيح. تأكد من التسلسل المنطقي للصلوات.", "تنبيه", "OK", "Warning"); return;
+    }
+    const entry = { EntryDate: dp.value, CityName: settings.DefaultCityName };
+    rows.forEach(([k]) => (entry[k] = tsHHmm(t[k])));
+    try {
+      service.SaveEntry(entry); loadSaved();
+      await MessageBoxShow("تم حفظ المواقيت اليدوية بنجاح.", "نجاح", "OK", "Information");
+      dlg.close(true);
+    } catch (ex) { await MessageBoxShow("فشل حفظ المواقيت اليدوية: " + ex.message, "خطأ", "OK", "Error"); }
+  };
+  $("btnCancel").onclick = () => dlg.close(false);
+  return dlg.result;
+}
+
+/* ---------- MainWindow.xaml.vb ---------- */
+const MainWindow = (() => {
+  const el = id => document.getElementById(id);
+  let currentSource = "";
+  let prayerData = null, lastLoadedDate = new Date(0);
+  let tickerX1 = 1080, tickerX2 = 2600, tickerExtra = 0;
+
+  // Viewbox: لوحة مرنة تملأ الشاشة بالكامل بأي نسبة (عمودي 1080×… أو أفقي …×1080)
+  function fitViewbox() {
+    const g = Display.geom(), scr = el("screen");
+    const land = Display.mode === "landscape" || (Display.mode === "auto" && g.ew > g.eh);
+    let W, H;
+    if (land) { H = 1080; W = Math.max(1500, Math.round(1080 * g.ew / g.eh)); }
+    else { W = 1080; H = Math.max(1600, Math.round(1080 * g.eh / g.ew)); }
+    scr.classList.toggle("land", land);
+    scr.style.width = W + "px"; scr.style.height = H + "px";
+    scr.style.transform = Display.transform(W, H, Math.min(g.ew / W, g.eh / H));
+    // ثوابت الشريط في الأصل مبنية على عرض 1032؛ نضيف الفرق في الشاشات الأعرض
+    const extra = Math.max(0, W - 48 - 1032);
+    if (extra !== tickerExtra) { tickerExtra = extra; tickerX1 = 1080 + extra; tickerX2 = 2600 + extra; }
+  }
+  function applyDisplayMode(mode) {
+    Display.mode = mode || "auto";
+    fitViewbox(); WinMgr.layout();
+  }
+
+  function buildFromManual(entry, settings) {
+    const [y, m, d] = entry.EntryDate.split("-").map(Number);
+    const r = { City: settings.DefaultCityName, CityId: settings.DefaultCityId, GregorianDate: new Date(y, m - 1, d),
+      HijriDateText: "تم إدخال المواقيت يدويًا",
+      Fajr: tsParse(entry.Fajr), Sunrise: tsParse(entry.Sunrise), Dhuhr: tsParse(entry.Dhuhr),
+      Asr: tsParse(entry.Asr), Maghrib: tsParse(entry.Maghrib), Isha: tsParse(entry.Isha) };
+    IqamaHelper.ApplyIqamaTimes(r, settings);
+    return r;
+  }
+
+  async function LoadPrayerTimesAsync() {
+    const settings = new SettingsService().Load();
+    const officialService = new OfficialPrayerTimesService(settings.ProxyUrl);
+    await AutoDataFile.check(settings.DefaultCityId);
+    if (officialService.usesProxy) OfficialSync.set({ LastAttemptAt: Date.now() });
+    const manualEntry = new ManualPrayerTimesService().GetEntryByDate(today());
+    applyDisplayMode(settings.ScreenMode);
+    try {
+      FileLogger.Info("بدء تحميل مواقيت الصلاة.");
+      el("txtTicker1").textContent = settings.TickerText;
+      el("txtTicker2").textContent = settings.TickerText;
+
+      // 1) اليدوي أولًا
+      if (settings.UseManualPrayerTimes && settings.PreferManualOverInternet && manualEntry) {
+        FileLogger.Info("تم استخدام المواقيت اليدوية لليوم الحالي.");
+        prayerData = buildFromManual(manualEntry, settings); currentSource = "manual"; lastLoadedDate = today(); BindPrayerData(); return;
+      }
+      // 2) حفظ قائمة المدن
+      try {
+        const cities = await officialService.GetCitiesAsync();
+        if (cities && cities.length) new CityCatalogService().SaveCities(cities);
+      } catch (ex) { FileLogger.Error("فشل تحديث قائمة المدن: " + ex.message); }
+      // 3) من موقع الوزارة (فقط عند وجود الخادم الوسيط)
+      if (!officialService.usesProxy) throw new Error("لم يُضبط الخادم الوسيط؛ الانتقال إلى المواقيت المحفوظة.");
+      prayerData = await officialService.GetTodayPrayerTimesAsync(settings.DefaultCityId);
+      if (prayerData) {
+        prayerData.City = settings.DefaultCityName; prayerData.CityId = settings.DefaultCityId;
+        IqamaHelper.ApplyIqamaTimes(prayerData, settings);
+        currentSource = prayerData.Source || "official";
+        lastLoadedDate = today();
+        FileLogger.Info(currentSource === "official" ? "تم تحميل المواقيت الرسمية من موقع الوزارة بنجاح." : "تم حساب المواقيت محليًا (لم يُضبط الخادم الوسيط).");
+        BindPrayerData(); return;
+      }
+    } catch (ex) {
+      FileLogger.Error("فشل تحميل المواقيت الرسمية: " + ex.message);
+      if (officialService.usesProxy) OfficialSync.set({ LastError: ex.message, LastErrorAt: Date.now() });
+    }
+
+    // 4) التخزين السنوي
+    try {
+      const cached = new YearlyPrayerTimesCacheService().GetByDate(settings.DefaultCityId, today(), true);
+      if (cached) {
+        FileLogger.Info("تم استخدام مواقيت الوزارة المحفوظة.");
+        cached.City = settings.DefaultCityName; cached.CityId = settings.DefaultCityId;
+        if (!(cached.HijriDateText || "").trim()) cached.HijriDateText = LocalCalc.hijriText(today());
+        IqamaHelper.ApplyIqamaTimes(cached, settings);
+        prayerData = cached; currentSource = "cache"; lastLoadedDate = today(); BindPrayerData(); return;
+      }
+    } catch (ex) { FileLogger.Error("فشل استخدام التخزين السنوي: " + ex.message); }
+
+    // 5) اليدوي بعد فشل الإنترنت
+    if (manualEntry) {
+      FileLogger.Info("تم الرجوع إلى المواقيت اليدوية بعد فشل الإنترنت.");
+      prayerData = buildFromManual(manualEntry, settings); currentSource = "manual"; lastLoadedDate = today(); BindPrayerData(); return;
+    }
+    // 6) الحساب المحلي المعاير على جداول الوزارة
+    const lc = LocalCalc.city(settings.DefaultCityId);
+    if (lc) {
+      FileLogger.Info("تم استخدام الحساب المحلي بعد تعذر الوصول لموقع الوزارة.");
+      prayerData = LocalCalc.day(lc, today(), true);
+      prayerData.City = settings.DefaultCityName;
+      IqamaHelper.ApplyIqamaTimes(prayerData, settings);
+      currentSource = "local"; lastLoadedDate = today(); BindPrayerData(); return;
+    }
+    // 7) fallback داخلي أخير
+    FileLogger.Info("تم استخدام fallback الداخلي.");
+    prayerData = { City: settings.DefaultCityName, CityId: settings.DefaultCityId, GregorianDate: today(),
+      HijriDateText: "التاريخ الهجري غير متوفر",
+      Fajr: tsParse("05:00"), Sunrise: tsParse("06:15"), Dhuhr: tsParse("12:21"),
+      Asr: tsParse("15:45"), Maghrib: tsParse("18:21"), Isha: tsParse("19:31") };
+    IqamaHelper.ApplyIqamaTimes(prayerData, settings);
+    currentSource = "fallback"; lastLoadedDate = today(); BindPrayerData();
+  }
+
+  function BindPrayerData() {
+    if (!prayerData) return;
+    const t = ms => fmt12(addTs(today(), ms));
+    el("txtCity").textContent = prayerData.City;
+    el("txtGregorian").textContent = fmtLongDate(prayerData.GregorianDate);
+    el("txtHijri").textContent = (prayerData.HijriDateText || "").trim() ? prayerData.HijriDateText : "التاريخ الهجري غير متوفر";
+    for (const k of ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"]) el("txt" + k).textContent = t(prayerData[k]);
+    for (const k of ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]) el("txt" + k + "Iqama").textContent = t(prayerData[k + "Iqama"]);
+  }
+
+  function GetCurrentPrayerIqamaInfo(now) {
+    if (!prayerData) return null;
+    const p = prayerData, base = dateOf(now);
+    const list = [["الفجر", p.Fajr, p.FajrIqama], ["الظهر", p.Dhuhr, p.DhuhrIqama], ["العصر", p.Asr, p.AsrIqama], ["المغرب", p.Maghrib, p.MaghribIqama], ["العشاء", p.Isha, p.IshaIqama]];
+    for (let i = 0; i < list.length; i++) {
+      const adhan = addTs(base, list[i][1]), iqama = addTs(base, list[i][2]);
+      const nextAdhan = i < list.length - 1 ? addTs(base, list[i + 1][1]) : addTs(dateAdd(base, DAY), p.Fajr);
+      if (now >= adhan && now < nextAdhan) return [list[i][0], iqama, nextAdhan];
+    }
+    return null;
+  }
+
+  function GetCurrentIqamaWindow(now) {
+    if (!prayerData) return null;
+    const p = prayerData, base = dateOf(now);
+    for (const [n, ts] of [["الفجر", p.FajrIqama], ["الظهر", p.DhuhrIqama], ["العصر", p.AsrIqama], ["المغرب", p.MaghribIqama], ["العشاء", p.IshaIqama]]) {
+      const iq = addTs(base, ts);
+      if (now >= dateAdd(iq, -60 * SEC) && now < dateAdd(iq, 30 * SEC)) return [n, iq];
+    }
+    return null;
+  }
+
+  function UpdateIqamaOverlay(now) {
+    const info = GetCurrentIqamaWindow(now), ov = el("overlayIqama");
+    if (!info) { ov.classList.add("hidden"); return; }
+    const [name, iq] = info, remaining = iq - now;
+    ov.classList.remove("hidden");
+    if (remaining / 1000 > 0) {
+      el("txtOverlayTitle").textContent = "متبقي على إقامة صلاة " + name;
+      el("txtOverlayCountdown").textContent = tsFormat(remaining, "mm:ss");
+      el("txtOverlayCountdown").classList.remove("hidden");
+      el("txtOverlayMessage").textContent = ""; el("txtOverlayMessage").classList.add("hidden");
+    } else {
+      el("txtOverlayTitle").textContent = "";
+      el("txtOverlayCountdown").classList.add("hidden");
+      el("txtOverlayMessage").textContent = "الآن وقت الإقامة لصلاة " + name;
+      el("txtOverlayMessage").classList.remove("hidden");
+    }
+  }
+
+  function UpdateScreen() {
+    const now = new Date();
+    el("txtTime").textContent = fmt12(now, true);
+    if (!prayerData) return;
+    el("txtNextPrayer").textContent = PrayerHelper.GetNextPrayerName(prayerData, now);
+    el("txtNextPrayerTime").textContent = fmt12(addTs(today(), PrayerHelper.GetNextPrayerTime(prayerData, now)));
+    el("txtCountdown").textContent = tsFormat(PrayerHelper.GetCountdown(prayerData, now));
+
+    const lbl = el("txtIqamaStatusLabel"), txt = el("txtIqamaStatusText"), circ = el("txtIqamaCircleText");
+    const info = GetCurrentPrayerIqamaInfo(now);
+    if (info) {
+      const [name, iq, nextAdhan] = info, rem = iq - now;
+      if (now < iq) { lbl.textContent = "الوقت المتبقي على إقامة صلاة " + name; txt.textContent = tsFormat(rem); circ.textContent = tsFormat(rem, "mm:ss"); }
+      else if (now >= iq && now < dateAdd(iq, MIN)) { lbl.textContent = "تنبيه"; txt.textContent = "حان وقت إقامة صلاة " + name; circ.textContent = "الآن"; }
+      else if (now >= dateAdd(iq, MIN) && now < nextAdhan) { lbl.textContent = "الإقامة"; txt.textContent = "بانتظار الأذان التالي"; circ.textContent = "--:--"; }
+      else { lbl.textContent = "الإقامة"; txt.textContent = "--:--:--"; circ.textContent = "--:--"; }
+    } else { lbl.textContent = "الإقامة"; txt.textContent = "--:--:--"; circ.textContent = "--:--"; }
+    UpdateIqamaOverlay(now);
+  }
+
+  function tickerTick() {
+    tickerX1 -= 2; tickerX2 -= 2;
+    if (tickerX1 < -2200) tickerX1 = tickerX2 + 1600 + tickerExtra;
+    if (tickerX2 < -2200) tickerX2 = tickerX1 + 1600 + tickerExtra;
+    // FlowDirection=RightToLeft يعكس محور X في WPF
+    el("txtTicker1").style.transform = `translateX(${-tickerX1}px)`;
+    el("txtTicker2").style.transform = `translateX(${-tickerX2}px)`;
+  }
+
+  async function openSettings() {
+    if (WinMgr.any) return;
+    if (await ShowSettingsWindow()) { await LoadPrayerTimesAsync(); UpdateScreen(); }
+  }
+  async function openManual() {
+    if (WinMgr.any) return;
+    if (await ShowManualPrayerTimesWindow()) { await LoadPrayerTimesAsync(); UpdateScreen(); }
+  }
+
+  function longPress(node, fn) {
+    let t = null;
+    const start = () => { t = setTimeout(fn, 1500); }, stop = () => { clearTimeout(t); };
+    node.addEventListener("pointerdown", start); ["pointerup", "pointerleave", "pointercancel"].forEach(e => node.addEventListener(e, stop));
+    node.addEventListener("contextmenu", e => e.preventDefault());
+  }
+
+  async function Show() {
+    el("stage").classList.remove("hidden");
+    fitViewbox(); window.addEventListener("resize", fitViewbox);
+    window.addEventListener("orientationchange", () => setTimeout(fitViewbox, 300));
+
+    // uiTimer (1 ثانية)، refreshTimer (1 دقيقة)، tickerTimer (30 ملّي ثانية)
+    setInterval(UpdateScreen, 1000);
+    // refreshTimer (كل دقيقة): يوم جديد، أو مرور 12 ساعة على آخر تحديث من الوزارة،
+    // أو إعادة المحاولة كل 30 دقيقة إذا فشل آخر اتصال بالوزارة
+    let refreshing = false;
+    setInterval(async () => {
+      if (refreshing) return;
+      try {
+        const st = new SettingsService().Load(), sync = OfficialSync.get(), now = Date.now();
+        const hasProxy = /^https?:\/\//i.test(String(st.ProxyUrl || "").trim());
+        let reason = "";
+        if (today() > lastLoadedDate) reason = "تم اكتشاف يوم جديد، جاري تحديث مواقيت الصلاة.";
+        else if (hasProxy && now - (sync.LastAttemptAt || 0) >= 12 * 3600000) reason = "مرت 12 ساعة، جاري التحديث من موقع الوزارة.";
+        else if (hasProxy && currentSource !== "official" && currentSource !== "manual" && now - (sync.LastAttemptAt || 0) >= 30 * 60000) reason = "إعادة محاولة الاتصال بموقع الوزارة.";
+        else if (now - AutoDataFile.lastCheck >= 12 * 3600000) reason = "فحص ملف المواقيت التلقائي (كل 12 ساعة).";
+        if (reason) { refreshing = true; FileLogger.Info(reason); await LoadPrayerTimesAsync(); UpdateScreen(); }
+      } catch (ex) { FileLogger.Error("فشل التحديث التلقائي: " + ex.message); }
+      finally { refreshing = false; }
+    }, 60000);
+    setInterval(tickerTick, 30);
+
+    // Window_PreviewKeyDown: F8 الإعدادات — F9 المواقيت اليدوية (+ أزرار ريموت التلفزيون)
+    window.addEventListener("keydown", e => {
+      if (WinMgr.any) return;
+      const k = e.key, c = e.keyCode;
+      if (k === "F8" || k === "1" || k === "ContextMenu" || k === "ColorF0Red" || c === 403 || c === 93) { e.preventDefault(); openSettings(); }
+      else if (k === "F9" || k === "2" || k === "ColorF1Green" || c === 404) { e.preventDefault(); openManual(); }
+      else if (k === "Enter" || c === 13) { e.preventDefault(); Screenfull.enter(); }
+    });
+    document.addEventListener("click", () => { if (!WinMgr.any) Screenfull.enter(); });
+    KeepAwake.start();
+    // بديل للمس (شاشات بلا لوحة مفاتيح): ضغط مطوّل
+    longPress(el("badgeOman"), openSettings);
+    longPress(el("txtTime"), openManual);
+
+    await LoadPrayerTimesAsync();
+    UpdateScreen();
+  }
+  return { Show, get source() { return currentSource; } };
+})();
+
+/* ---------- ملء الشاشة + منع إطفاء الشاشة + إخفاء المؤشر ---------- */
+const Screenfull = {
+  enter() {
+    const d = document, de = d.documentElement;
+    if (d.fullscreenElement || d.webkitFullscreenElement) return;
+    const f = de.requestFullscreen || de.webkitRequestFullscreen || de.mozRequestFullScreen || de.msRequestFullscreen;
+    try { const r = f && f.call(de); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+  },
+};
+const KeepAwake = {
+  lock: null, video: null,
+  async start() {
+    const req = async () => {
+      try { if ("wakeLock" in navigator && document.visibilityState === "visible") this.lock = await navigator.wakeLock.request("screen"); } catch (e) {}
+    };
+    await req();
+    document.addEventListener("visibilitychange", req);
+    // إخفاء المؤشر بعد 3 ثوانٍ من عدم الحركة
+    let t = null;
+    const wake = () => { document.body.classList.remove("idle"); clearTimeout(t); t = setTimeout(() => document.body.classList.add("idle"), 3000); };
+    ["mousemove", "pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, wake, true));
+    wake();
+  },
+};
+
+/* ---------- License: SHA-256 + RSA (BigInt) ---------- */
+function sha256Bytes(msgBytes) {
+  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const l = msgBytes.length, withPad = new Uint8Array(((l + 9 + 63) >> 6) << 6);
+  withPad.set(msgBytes); withPad[l] = 0x80;
+  const dv = new DataView(withPad.buffer); dv.setUint32(withPad.length - 4, l * 8); dv.setUint32(withPad.length - 8, Math.floor(l / 0x20000000));
+  const W = new Uint32Array(64), rotr = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let o = 0; o < withPad.length; o += 64) {
+    for (let i = 0; i < 16; i++) W[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) { const s0 = rotr(W[i-15],7)^rotr(W[i-15],18)^(W[i-15]>>>3), s1 = rotr(W[i-2],17)^rotr(W[i-2],19)^(W[i-2]>>>10); W[i] = (W[i-16]+s0+W[i-7]+s1)|0; }
+    let [a,b,c,d,e,f,g,h] = H;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr(e,6)^rotr(e,11)^rotr(e,25), ch = (e&f)^(~e&g), t1 = (h+S1+ch+K[i]+W[i])|0;
+      const S0 = rotr(a,2)^rotr(a,13)^rotr(a,22), mj = (a&b)^(a&c)^(b&c), t2 = (S0+mj)|0;
+      h=g; g=f; f=e; e=(d+t1)|0; d=c; c=b; b=a; a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+  }
+  const out = new Uint8Array(32); H.forEach((v, i) => new DataView(out.buffer).setUint32(i * 4, v >>> 0)); return out;
+}
+const utf8 = s => new TextEncoder().encode(s);
+const hexUpper = b => Array.from(b, x => x.toString(16).padStart(2, "0")).join("").toUpperCase();
+const b64ToBytes = s => Uint8Array.from(atob(s.replace(/\s+/g, "")), c => c.charCodeAt(0));
+const HAS_BIGINT = typeof BigInt === "function";
+const bytesToBig = b => { let a = BigInt(0); const e8 = BigInt(8); for (let i = 0; i < b.length; i++) a = (a << e8) | BigInt(b[i]); return a; };
+const b64url = b => btoa(String.fromCharCode.apply(null, Array.from(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+const LicenseCryptoService = {
+  ModulusB64: "nrZuzZqs+fzF2mTCT4iinKuJzIGSiOfVrSaeatM4CNsSnqMhYP10nnsl1d7ksEbuK2TFLd9bzAgLemLZACGlYaG5450ciSF5cXhnlbAFjk67JHUda1Thwm7UIl7HQ7av0uCnWFajgKsTUTe7VaU2UiN3xyn4hIS8xaCUrcPrS+KULuzkfiF/f6WrDsECq+gkjSQqXGlUrwZGWXUnnwkP6D+9duSE6xwfr42kScJr1xQwh6xmCYbJZ924e/1UbTs8o0ca9y07vfibNOIWXGWxeVXZYdjy6Ry2/68VUs56KWhy7TcIRDodJPKGuRO2B7G97hfuPrj7VSbaDQ13Zy98IQ==",
+  // rsa.VerifyData(data, SHA256, signature) = RSASSA-PKCS1-v1_5  (تُرجع Promise<boolean>)
+  async VerifyActivationCode(hardwareHash, activationCodeBase64) {
+    try {
+      const k = 256, sigBytes = b64ToBytes(activationCodeBase64);
+      if (sigBytes.length !== k) return false;
+      if (HAS_BIGINT) {
+        const Z = BigInt(0), ONE = BigInt(1);
+        const n = bytesToBig(b64ToBytes(this.ModulusB64)), s = bytesToBig(sigBytes);
+        if (s >= n) return false;
+        let m = ONE, base = s % n, exp = BigInt(65537);
+        while (exp > Z) { if ((exp & ONE) === ONE) m = (m * base) % n; base = (base * base) % n; exp = exp >> ONE; }
+        const hex = m.toString(16).padStart(k * 2, "0");
+        const digestInfo = "3031300d060960864801650304020105000420" + hexUpper(sha256Bytes(utf8(hardwareHash))).toLowerCase();
+        return hex === "0001" + "ff".repeat(k - 3 - digestInfo.length / 2) + "00" + digestInfo;
+      }
+      // متصفحات تلفزيون قديمة بلا BigInt: WebCrypto
+      const subtle = window.crypto && window.crypto.subtle;
+      if (!subtle) return false;
+      const key = await subtle.importKey("jwk", { kty: "RSA", n: b64url(b64ToBytes(this.ModulusB64)), e: "AQAB", alg: "RS256", ext: true },
+        { name: "RSASSA-PKCS1-v1_5", hash: { name: "SHA-256" } }, false, ["verify"]);
+      return await subtle.verify("RSASSA-PKCS1-v1_5", key, sigBytes, utf8(hardwareHash));
+    } catch (e) { return false; }
+  },
+};
+
+const HardwareFingerprintService = {
+  GetHardwareFingerprint() {
+    // بديل WMI: لوحة أم = المنصة، المعالج = عدد الأنوية + الشاشة، اسم الجهاز = اسم ثابت مولّد مرة واحدة
+    const key = AppPaths.DataRoot + "\\machine-name";
+    let machine = Store.read(key);
+    if (!machine) { machine = "DESKTOP-" + Math.random().toString(36).slice(2, 9).toUpperCase(); Store.write(key, machine); }
+    const board = (navigator.platform || "WEB").trim();
+    const cpu = `${navigator.hardwareConcurrency || 0}C-${screen.width}x${screen.height}`;
+    return hexUpper(sha256Bytes(utf8(`${board}|${cpu}|${machine}`)));
+  },
+};
+class LicenseStorageService {
+  constructor() { this.filePath = pathCombine(AppPaths.DataRoot, "license.json"); }
+  Save(l) { Store.write(this.filePath, JSON.stringify(l)); }
+  Load() { try { return Store.exists(this.filePath) ? JSON.parse(Store.read(this.filePath)) : null; } catch (e) { return null; } }
+}
+
+/* ---------- ActivationWindow.xaml(.vb) ---------- */
+function ShowActivationWindow() {
+  const storage = new LicenseStorageService(), hw = HardwareFingerprintService.GetHardwareFingerprint();
+  const dlg = createDialog({ title: "تفعيل البرنامج", width: 620, height: 520, minW: 500, minH: 400, bg: "#07191A" });
+  dlg.body.innerHTML = `
+    <div class="w-head"><div class="h1">تفعيل البرنامج</div></div>
+    <div></div>
+    <div class="w-scroll"><div>
+      <div class="sec" style="background:#143B36">
+        <div style="font-size:18px;color:#E6D9C3;margin-bottom:8px">رمز الجهاز</div>
+        <textarea class="wtxt" id="txtHardwareCode" readonly style="height:110px;font-size:15px;direction:ltr;text-align:right;user-select:text;-webkit-user-select:text"></textarea>
+        <div id="hwGrouped" style="direction:ltr;text-align:center;font-family:Consolas,monospace;font-size:17px;color:#FFF8E7;margin-top:8px;letter-spacing:1px;line-height:1.6"></div>
+      </div>
+      <div class="sec" style="background:#122625">
+        <div style="font-size:18px;color:#E6D9C3;margin-bottom:8px">رمز التفعيل</div>
+        <textarea class="wtxt" id="txtActivationCode" style="height:110px;font-size:15px;direction:ltr;text-align:right"></textarea>
+      </div>
+      <div id="txtStatus" style="font-size:16px;color:#E9D7A5;text-align:center;margin:4px 0"></div>
+      <div style="text-align:center;margin-top:6px"><a href="#" id="lnkPreview" style="font-size:12px;color:#6f8f8b">متابعة بوضع المعاينة (بدون تفعيل)</a></div>
+    </div></div>
+    <div class="btns" style="margin-top:12px">
+      <button class="wbtn" id="btnActivate" style="width:140px;height:42px">تفعيل</button>
+      <button class="wbtn" id="btnClose" style="width:140px;height:42px">إغلاق</button>
+    </div>`;
+  const $ = id => dlg.body.querySelector("#" + id);
+  $("txtHardwareCode").value = hw;
+  $("hwGrouped").textContent = hw.match(/.{1,4}/g).join(" ");
+  $("btnActivate").onclick = async () => {
+    const code = $("txtActivationCode").value.trim();
+    if (!code) { $("txtStatus").textContent = "الرجاء إدخال رمز التفعيل."; return; }
+    if (!(await LicenseCryptoService.VerifyActivationCode(hw, code))) { $("txtStatus").textContent = "رمز التفعيل غير صحيح لهذا الجهاز."; return; }
+    storage.Save({ HardwareHash: hw, ActivationCode: code, ActivatedAt: new Date().toISOString() });
+    $("txtStatus").textContent = "تم التفعيل بنجاح.";
+    dlg.close(true);
+  };
+  $("btnClose").onclick = () => dlg.close(false);
+  $("lnkPreview").onclick = e => { e.preventDefault(); dlg.close(true); };
+  return dlg.result;
+}
+
+/* ---------- License/App.xaml.vb : OnStartup ---------- */
+(async function OnStartup() {
+  const saved = new LicenseStorageService().Load();
+  const hw = HardwareFingerprintService.GetHardwareFingerprint();
+  let isValid = false;
+  if (saved && String(saved.HardwareHash).toLowerCase() === hw.toLowerCase())
+    isValid = await LicenseCryptoService.VerifyActivationCode(hw, saved.ActivationCode);
+  // التفعيل عبر رابط: ...TaimOfSalah.html#code=رمز_التفعيل (مناسب للتلفزيون بدل الكتابة بالريموت)
+  if (!isValid) {
+    const m = /[#&?]code=([^&]+)/.exec(location.hash + "&" + location.search);
+    if (m) {
+      const code = decodeURIComponent(m[1]).replace(/ /g, "+").trim();
+      if (await LicenseCryptoService.VerifyActivationCode(hw, code)) {
+        new LicenseStorageService().Save({ HardwareHash: hw, ActivationCode: code, ActivatedAt: new Date().toISOString() });
+        isValid = true;
+        try { history.replaceState(null, "", location.pathname); } catch (e) {}
+      }
+    }
+  }
+  if (!isValid) {
+    const ok = await ShowActivationWindow();
+    if (!ok) { document.getElementById("shutdown").classList.remove("hidden"); return; }
+  }
+  MainWindow.Show();
+})();
+</script>
+</body>
+</html>
