@@ -10,66 +10,72 @@
     font-family:"Segoe UI",Tahoma,Arial,sans-serif;-webkit-user-select:none;user-select:none}
   .hidden{display:none!important}
 
+  /* ===== ألوان التصميم (تُغيَّر من الإعدادات) ===== */
+  :root{--bg:#061819;--badge:#17302E;--badgeText:#F7F3E9;--city:#FFFFFF;--text2:#E6D9C3;--clock:#FFF8E7;
+    --panel:#143B36;--label:#DCC9A3;--text:#FFF8E7;--text3:#F0E6D2;--accent:#E9D7A5;--muted:#CFC7B6;
+    --highlight:#FFF3C2;--panel2:#10292A;--title:#F2E7CF;--card:#0F2425;--cardName:#E8E0D0;--dim:#7E8B87;--tickerText:#F6E7C1}
+  html,body{background:var(--bg)!important}
+
   /* ===== MainWindow : Viewbox Uniform 1080x1920 ===== */
-  #stage{position:fixed;top:0;right:0;bottom:0;left:0;background:#061819;overflow:hidden}
-  #screen{position:absolute;left:0;top:0;width:1080px;height:1920px;background:#061819;
+  #stage{position:fixed;top:0;right:0;bottom:0;left:0;background:var(--bg);overflow:hidden}
+  #screen{position:absolute;left:0;top:0;width:1080px;height:1920px;background:var(--bg);
     transform-origin:0 0;display:grid;line-height:1.33;
     grid-template-rows:170px 170px 390px 90px 1fr 90px}
   #screen .row{min-height:0;position:relative}
 
   /* الرأس */
   .hdr{margin:30px 40px 0 40px;display:grid;grid-template-columns:auto 1fr}
-  .badge{align-self:start;justify-self:start;background:#17302E;border-radius:26px;padding:14px 26px;
-    font-size:30px;font-weight:700;color:#F7F3E9}
+  .badge{align-self:start;justify-self:start;background:var(--badge);border-radius:26px;padding:14px 26px;
+    font-size:30px;font-weight:700;color:var(--badgeText)}
   .hdr-info{align-self:center;justify-self:center;text-align:center;display:flex;flex-direction:column;align-items:center}
-  #txtCity{font-size:40px;font-weight:700;color:#fff}
-  #txtGregorian,#txtHijri{font-size:28px;color:#E6D9C3}
+  #txtCity{font-size:40px;font-weight:700;color:var(--city)}
+  #txtGregorian,#txtHijri{font-size:28px;color:var(--text2)}
   #txtHijri{text-align:center}
 
   /* الساعة */
   .clock{display:flex;align-items:center;justify-content:center}
-  #txtTime{font-size:105px;font-weight:700;color:#FFF8E7;white-space:nowrap;direction:rtl}
+  #txtTime{font-size:105px;font-weight:700;color:var(--clock);white-space:nowrap;direction:rtl}
 
   /* الصلاة القادمة */
-  .next{margin:10px 40px 20px 40px;background:#143B36;border-radius:34px;padding:26px;
+  .next{margin:10px 40px 20px 40px;background:var(--panel);border-radius:34px;padding:26px;
     display:grid;grid-template-columns:2.2fr 1fr}
   .next-info{display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;min-height:0}
   .next-info>div{white-space:nowrap;flex:none}
-  .lbl34{font-size:34px;color:#DCC9A3}
-  #txtNextPrayer{font-size:76px;font-weight:700;color:#FFF8E7;margin:16px 0 8px}
-  #txtNextPrayerTime{font-size:46px;color:#F0E6D2}
-  #txtCountdown{font-size:52px;font-weight:600;color:#E9D7A5;margin:18px 0 8px}
-  #txtIqamaStatusLabel{font-size:24px;color:#CFC7B6;margin-top:10px}
-  #txtIqamaStatusText{font-size:38px;font-weight:700;color:#FFF3C2;margin-top:6px}
+  .lbl34{font-size:34px;color:var(--label)}
+  #txtNextPrayer{font-size:76px;font-weight:700;color:var(--text);margin:16px 0 8px}
+  #txtNextPrayerTime{font-size:46px;color:var(--text3)}
+  #txtCountdown{font-size:52px;font-weight:600;color:var(--accent);margin:18px 0 8px}
+  #txtIqamaStatusLabel{font-size:24px;color:var(--muted);margin-top:10px}
+  #txtIqamaStatusText{font-size:38px;font-weight:700;color:var(--highlight);margin-top:6px}
   .circle-wrap{display:flex;align-items:center;justify-content:center}
-  .circle{width:220px;height:220px;border-radius:110px;background:#10292A;border:4px solid #E9D7A5;
+  .circle{width:220px;height:220px;border-radius:110px;background:var(--panel2);border:4px solid var(--accent);
     display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .circle .t{font-size:28px;color:#DCC9A3}
-  #txtIqamaCircleText{font-size:48px;font-weight:700;color:#FFF8E7;margin-top:8px;white-space:nowrap}
+  .circle .t{font-size:28px;color:var(--label)}
+  #txtIqamaCircleText{font-size:48px;font-weight:700;color:var(--text);margin-top:8px;white-space:nowrap}
 
-  .table-title{display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:600;color:#F2E7CF}
+  .table-title{display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:600;color:var(--title)}
 
   /* الصلوات */
   .list{margin:0 36px 18px 36px;overflow:hidden}
-  .card{background:#0F2425;border-radius:22px;margin:8px 0;padding:18px;
+  .card{background:var(--card);border-radius:22px;margin:8px 0;padding:18px;
     display:grid;grid-template-columns:160px 1fr 220px 220px}
-  .card .name{font-size:34px;font-weight:700;color:#E8E0D0;align-self:center;justify-self:center}
+  .card .name{font-size:34px;font-weight:700;color:var(--cardName);align-self:center;justify-self:center}
   .card .col{display:flex;flex-direction:column;align-items:center}
-  .card .col .l{font-size:20px;color:#CFC7B6}
-  .card .col .v{font-size:40px;font-weight:700;color:#FFF8E7;white-space:nowrap}
-  .card .col .v.iq{color:#E9D7A5}
-  .card .col.dim .l,.card .col.dim .v{color:#7E8B87}
+  .card .col .l{font-size:20px;color:var(--muted)}
+  .card .col .v{font-size:40px;font-weight:700;color:var(--text);white-space:nowrap}
+  .card .col .v.iq{color:var(--accent)}
+  .card .col.dim .l,.card .col.dim .v{color:var(--dim)}
 
   /* الشريط */
-  .ticker{margin:0 24px 24px 24px;background:#10292A;border-radius:18px;overflow:hidden;position:relative}
+  .ticker{margin:0 24px 24px 24px;background:var(--panel2);border-radius:18px;overflow:hidden;position:relative}
   .ticker-canvas{position:absolute;left:0;right:0;top:0;height:70px;overflow:hidden}
-  .tk{position:absolute;right:0;top:16px;font-size:30px;font-weight:600;color:#F6E7C1;white-space:nowrap;will-change:transform}
+  .tk{position:absolute;right:0;top:16px;font-size:30px;font-weight:600;color:var(--tickerText);white-space:nowrap;will-change:transform}
 
   /* شاشة الإقامة السوداء */
   #overlayIqama{position:absolute;top:0;right:0;bottom:0;left:0;background:#000;z-index:9999;
     display:grid;grid-template-rows:2fr auto auto auto 2fr;line-height:1.33}
   #txtOverlayTitle{grid-row:2;font-size:72px;font-weight:700;color:#fff;text-align:center;margin:0 40px 30px;min-height:1.33em}
-  #txtOverlayCountdown{grid-row:3;font-size:220px;font-weight:700;color:#E9D7A5;text-align:center;margin:0 20px 30px}
+  #txtOverlayCountdown{grid-row:3;font-size:220px;font-weight:700;color:var(--accent);text-align:center;margin:0 20px 30px}
   #txtOverlayMessage{grid-row:4;font-size:82px;font-weight:700;color:#fff;text-align:center;margin:0 50px}
 
   /* ===== التصميم الأفقي للتلفزيون (يملأ الشاشة) ===== */
@@ -319,6 +325,7 @@ function defaultSettings() {
     MaghribIqamaOffsetMinutes: 5, IshaIqamaOffsetMinutes: 10,
     UseManualPrayerTimes: false, PreferManualOverInternet: true,
     ScreenMode: "auto", ProxyUrl: "",
+    Theme: "default", CustomColors: null,
     TickerText: "﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا ﴾",
   };
 }
@@ -543,7 +550,14 @@ const MaraParser = {
     return rows;
   },
   hijri(html) {
-    const text = (this.doc(html).body || {}).textContent || "";
+    const doc = this.doc(html);
+    // سطر التاريخ في موقع الوزارة داخل div.botton_datecol
+    for (const el of doc.querySelectorAll(".botton_datecol, div, td, span")) {
+      if (el.children.length) continue;
+      const t = el.textContent.replace(/\s+/g, " ").trim();
+      if (t.indexOf("ميلادى") > 0 && /هجرى$/.test(t) && t.length < 120) return t;
+    }
+    const text = (doc.body || {}).textContent || "";
     const m = /([^\s\d]+\s+\d{1,2}\s+[^\s\d]+\s+\d{4}\s+ميلادى\s+\d{1,2}\s+[^\d]+?\s+\d{4}\s+هجرى)/.exec(text.replace(/\s+/g, " "));
     return m ? m[1].trim() : "";
   },
@@ -746,6 +760,73 @@ const AutoDataFile = {
   },
 };
 
+/* ---------- العمل دون اتصال (Service Worker: ملف sw.js بجانب البرنامج) ---------- */
+const OfflineSupport = {
+  state: "unsupported",     // unsupported | registering | ready | error
+  register() {
+    if (!("serviceWorker" in navigator) || !window.isSecureContext || !/^https?:$/.test(location.protocol)) { this.state = "unsupported"; return; }
+    this.state = "registering";
+    navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready)
+      .then(() => { this.state = "ready"; FileLogger.Info("العمل دون اتصال: جاهز."); })
+      .catch(e => { this.state = "error"; FileLogger.Error("تعذر تفعيل العمل دون اتصال: " + (e && e.message)); });
+  },
+  text() {
+    return { unsupported: "غير متاح (يحتاج استضافة https ومتصفحًا يدعمه)", registering: "جاري التجهيز…",
+      ready: "جاهز ✔ (يفتح البرنامج حتى دون إنترنت)", error: "تعذّر (تأكد من رفع ملف sw.js بجانب البرنامج)" }[this.state];
+  },
+};
+
+/* ---------- ألوان التصميم ---------- */
+const ThemeService = {
+  DEFAULT: { bg: "#061819", badge: "#17302E", badgeText: "#F7F3E9", city: "#FFFFFF", text2: "#E6D9C3", clock: "#FFF8E7",
+    panel: "#143B36", label: "#DCC9A3", text: "#FFF8E7", text3: "#F0E6D2", accent: "#E9D7A5", muted: "#CFC7B6",
+    highlight: "#FFF3C2", panel2: "#10292A", title: "#F2E7CF", card: "#0F2425", cardName: "#E8E0D0", dim: "#7E8B87", tickerText: "#F6E7C1" },
+  // الأنماط الجاهزة: الخلفية، البطاقة الكبيرة، بطاقات الصلوات، اللون المميز، النص
+  PRESETS: [
+    { id: "default", name: "الافتراضي (أخضر داكن)" },
+    { id: "emerald", name: "زمردي", c: { bg: "#021A12", panel: "#0B4D36", card: "#062C20", accent: "#F5D06F", text: "#F3FFF8" } },
+    { id: "navy", name: "أزرق ليلي", c: { bg: "#07121F", panel: "#12304F", card: "#0C1C30", accent: "#F2C866", text: "#F4F8FF" } },
+    { id: "brown", name: "بني وذهبي", c: { bg: "#1A120B", panel: "#3A2817", card: "#251A10", accent: "#E8B65C", text: "#FFF6E6" } },
+    { id: "maroon", name: "عنابي", c: { bg: "#1A070C", panel: "#4A1422", card: "#2A0C14", accent: "#F0C987", text: "#FFF4EC" } },
+    { id: "black", name: "أسود وذهبي", c: { bg: "#000000", panel: "#1A1A1A", card: "#0E0E0E", accent: "#D4AF37", text: "#FFFFFF" } },
+    { id: "purple", name: "بنفسجي", c: { bg: "#120A1F", panel: "#2E1A4D", card: "#1C1030", accent: "#E8C46A", text: "#FAF5FF" } },
+    { id: "light", name: "فاتح", c: { bg: "#F4F1EA", panel: "#FFFFFF", card: "#FFFFFF", accent: "#0E6B5C", text: "#1E2A28" } },
+  ],
+  BASE_KEYS: [["bg", "الخلفية"], ["panel", "بطاقة الصلاة القادمة"], ["card", "بطاقات الصلوات والشريط"], ["accent", "اللون المميز (العد التنازلي والإقامة)"], ["text", "لون النص"]],
+  hex(c) { c = String(c || "").trim(); if (/^#[0-9a-f]{3}$/i.test(c)) c = "#" + c[1] + c[1] + c[2] + c[2] + c[3] + c[3]; return /^#[0-9a-f]{6}$/i.test(c) ? c.toUpperCase() : null; },
+  mix(a, b, t) {
+    const pa = [1, 3, 5].map(i => parseInt(a.substr(i, 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.substr(i, 2), 16));
+    return "#" + pa.map((v, i) => Math.round(v * (1 - t) + pb[i] * t).toString(16).padStart(2, "0")).join("").toUpperCase();
+  },
+  derive(b) {
+    const m = this.mix.bind(this);
+    return { bg: b.bg, panel: b.panel, card: b.card, accent: b.accent, text: b.text,
+      badge: m(b.panel, b.bg, 0.35), badgeText: b.text, city: b.text, clock: b.text,
+      text2: m(m(b.text, b.accent, 0.35), b.bg, 0.1), label: m(m(b.accent, b.text, 0.3), b.bg, 0.12),
+      text3: m(b.text, b.accent, 0.2), muted: m(b.text, b.bg, 0.25), highlight: m(b.text, b.accent, 0.45),
+      panel2: m(b.card, b.panel, 0.3), title: m(b.text, b.accent, 0.25), cardName: m(b.text, b.bg, 0.08),
+      dim: m(b.text, b.bg, 0.55), tickerText: m(b.text, b.accent, 0.55) };
+  },
+  baseOf(themeId, custom) {
+    if (themeId === "custom" && custom) {
+      const c = {}; for (const [k] of this.BASE_KEYS) c[k] = this.hex(custom[k]) || this.DEFAULT[k];
+      return c;
+    }
+    const p = this.PRESETS.find(x => x.id === themeId);
+    if (p && p.c) return Object.assign({}, p.c);
+    const d = this.DEFAULT; return { bg: d.bg, panel: d.panel, card: d.card, accent: d.accent, text: d.text };
+  },
+  vars(themeId, custom) {
+    if ((!themeId || themeId === "default") || (themeId !== "custom" && !this.PRESETS.some(p => p.id === themeId))) return this.DEFAULT;
+    return this.derive(this.baseOf(themeId, custom));
+  },
+  apply(themeId, custom) {
+    const v = this.vars(themeId, custom), st = document.documentElement.style;
+    for (const k in v) st.setProperty("--" + k, v[k]);
+  },
+  applySettings(s) { this.apply(s.Theme, s.CustomColors); },
+};
+
 /* ---------- IqamaHelper.vb + PrayerHelper.vb ---------- */
 const IqamaHelper = {
   ApplyIqamaTimes(d, s) {
@@ -942,6 +1023,15 @@ function ShowSettingsWindow() {
         <div id="txtSyncStatus" style="font-size:14px;color:#C9B991;white-space:pre-line"></div>
       </div>
       <div class="sec" style="background:#17302E">
+        <div style="font-size:20px;font-weight:600;color:#FFF8E7;text-align:center;margin-bottom:12px">ألوان التصميم</div>
+        <div style="font-size:18px;color:#E6D9C3;margin-bottom:8px">النمط</div>
+        <select class="wcombo" id="cmbTheme" style="height:42px;font-size:17px"></select>
+        <div id="themeSwatches" style="display:flex;justify-content:center;margin:12px 0 4px"></div>
+        <div id="customColors" style="margin-top:8px"></div>
+        <button class="wbtn" id="btnThemeReset" style="height:38px;font-size:15px;width:100%;margin:10px 0 0 0">استعادة الألوان الافتراضية</button>
+        <div style="font-size:14px;color:#C9B991;margin-top:8px">تظهر الألوان على الشاشة مباشرة للمعاينة، وتُعتمد عند الضغط على «حفظ».</div>
+      </div>
+      <div class="sec" style="background:#17302E">
         <div style="font-size:18px;color:#E6D9C3;margin-bottom:8px">نص شريط التمرير</div>
         <textarea class="wtxt" id="txtTickerText" style="height:90px;font-size:16px"></textarea>
       </div>
@@ -996,6 +1086,38 @@ function ShowSettingsWindow() {
   $("chkPreferManualOverInternet").checked = settings.PreferManualOverInternet;
   $("cmbScreenMode").value = settings.ScreenMode || "auto";
   $("txtProxyUrl").value = settings.ProxyUrl || "";
+
+  // ألوان التصميم
+  const cmbTheme = $("cmbTheme"), customBox = $("customColors");
+  cmbTheme.innerHTML = ThemeService.PRESETS.map(p => `<option value="${p.id}">${p.name}</option>`).join("") + '<option value="custom">مخصص (اختر ألوانك)</option>';
+  cmbTheme.value = settings.Theme && (settings.Theme === "custom" || ThemeService.PRESETS.some(p => p.id === settings.Theme)) ? settings.Theme : "default";
+  let custom = Object.assign({}, ThemeService.baseOf(cmbTheme.value === "custom" ? "custom" : cmbTheme.value, settings.CustomColors));
+  customBox.innerHTML = ThemeService.BASE_KEYS.map(([k, n]) => `
+    <div style="display:grid;grid-template-columns:1fr 52px 96px;grid-gap:8px;align-items:center;margin-bottom:8px">
+      <div style="font-size:16px;color:#E6D9C3">${n}</div>
+      <input type="color" id="clr_${k}" style="width:52px;height:34px;padding:0;border:1px solid #ABADB3;background:#fff">
+      <input class="wtxt" id="hex_${k}" maxlength="7" style="height:34px;font-size:15px;direction:ltr;text-align:center">
+    </div>`).join("");
+  const themeSel = () => cmbTheme.value;
+  const swatches = () => {
+    const b = ThemeService.baseOf(themeSel(), custom);
+    $("themeSwatches").innerHTML = ThemeService.BASE_KEYS.map(([k, n]) =>
+      `<div title="${n}" style="width:38px;height:38px;border-radius:19px;margin:0 5px;background:${b[k]};border:2px solid #E6D9C3"></div>`).join("");
+  };
+  const fillCustom = () => ThemeService.BASE_KEYS.forEach(([k]) => { $("clr_" + k).value = custom[k].toLowerCase(); $("hex_" + k).value = custom[k]; });
+  const preview = () => { ThemeService.apply(themeSel(), custom); swatches(); };
+  const showCustom = () => { customBox.style.display = themeSel() === "custom" ? "" : "none"; };
+  fillCustom(); showCustom(); swatches();
+  cmbTheme.addEventListener("change", () => {
+    if (themeSel() === "custom") { custom = Object.assign({}, settings.CustomColors ? ThemeService.baseOf("custom", settings.CustomColors) : custom); fillCustom(); }
+    else custom = ThemeService.baseOf(themeSel());
+    showCustom(); preview();
+  });
+  ThemeService.BASE_KEYS.forEach(([k]) => {
+    $("clr_" + k).addEventListener("input", e => { custom[k] = e.target.value.toUpperCase(); $("hex_" + k).value = custom[k]; preview(); });
+    $("hex_" + k).addEventListener("input", e => { const h = ThemeService.hex(e.target.value); if (h) { custom[k] = h; $("clr_" + k).value = h.toLowerCase(); preview(); } });
+  });
+  $("btnThemeReset").onclick = () => { cmbTheme.value = "default"; custom = ThemeService.baseOf("default"); fillCustom(); showCustom(); preview(); };
   const SRC = { official: "موقع الوزارة (رسمي)", local: "حساب محلي معاير على جداول الوزارة", cache: "مواقيت الوزارة المحفوظة (رسمي)", manual: "المواقيت اليدوية", fallback: "قيم احتياطية ثابتة" };
   const fmtStamp = ms => { const d = new Date(ms); return dateKey(d) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes()); };
   const updateSyncStatus = () => {
@@ -1003,6 +1125,7 @@ function ShowSettingsWindow() {
     lines.push("مصدر المواقيت الحالية: " + (SRC[MainWindow.source] || "—"));
     lines.push("آخر تحديث ناجح من الوزارة: " + (sync.LastSuccessAt ? fmtStamp(sync.LastSuccessAt) : "لم يتم بعد"));
     if (sync.LastError && (!sync.LastSuccessAt || sync.LastErrorAt > sync.LastSuccessAt)) lines.push("آخر خطأ: " + sync.LastError);
+    lines.push("العمل دون اتصال: " + OfflineSupport.text());
     const ad = AutoDataFile.info();
     if (ad.ImportedAt) lines.push("ملف المواقيت التلقائي (TaimOfSalah_data.json): تاريخه " + ad.ExportedAt + " — استُورد " + ad.ImportedAt);
     $("txtSyncStatus").textContent = lines.join("\n");
@@ -1118,6 +1241,8 @@ function ShowSettingsWindow() {
       settings.UseManualPrayerTimes = $("chkUseManualPrayerTimes").checked;
       settings.PreferManualOverInternet = $("chkPreferManualOverInternet").checked;
       settings.ScreenMode = $("cmbScreenMode").value;
+      settings.Theme = themeSel();
+      if (themeSel() === "custom") settings.CustomColors = Object.assign({}, custom);
       const proxy = $("txtProxyUrl").value.trim();
       if (proxy && !/^https?:\/\//i.test(proxy)) { await MessageBoxShow("رابط الخادم الوسيط غير صحيح.", "تنبيه", "OK", "Warning"); return; }
       if (proxy !== (settings.ProxyUrl || "")) OfficialSync.set({ LastAttemptAt: 0 });
@@ -1249,6 +1374,7 @@ const MainWindow = (() => {
     if (officialService.usesProxy) OfficialSync.set({ LastAttemptAt: Date.now() });
     const manualEntry = new ManualPrayerTimesService().GetEntryByDate(today());
     applyDisplayMode(settings.ScreenMode);
+    ThemeService.applySettings(settings);
     try {
       FileLogger.Info("بدء تحميل مواقيت الصلاة.");
       el("txtTicker1").textContent = settings.TickerText;
@@ -1398,6 +1524,7 @@ const MainWindow = (() => {
   async function openSettings() {
     if (WinMgr.any) return;
     if (await ShowSettingsWindow()) { await LoadPrayerTimesAsync(); UpdateScreen(); }
+    else ThemeService.applySettings(new SettingsService().Load());   // إلغاء معاينة الألوان
   }
   async function openManual() {
     if (WinMgr.any) return;
@@ -1572,7 +1699,6 @@ function ShowActivationWindow() {
         <textarea class="wtxt" id="txtActivationCode" style="height:110px;font-size:15px;direction:ltr;text-align:right"></textarea>
       </div>
       <div id="txtStatus" style="font-size:16px;color:#E9D7A5;text-align:center;margin:4px 0"></div>
-      <div style="text-align:center;margin-top:6px"><a href="#" id="lnkPreview" style="font-size:12px;color:#6f8f8b">متابعة بوضع المعاينة (بدون تفعيل)</a></div>
     </div></div>
     <div class="btns" style="margin-top:12px">
       <button class="wbtn" id="btnActivate" style="width:140px;height:42px">تفعيل</button>
@@ -1590,12 +1716,13 @@ function ShowActivationWindow() {
     dlg.close(true);
   };
   $("btnClose").onclick = () => dlg.close(false);
-  $("lnkPreview").onclick = e => { e.preventDefault(); dlg.close(true); };
   return dlg.result;
 }
 
 /* ---------- License/App.xaml.vb : OnStartup ---------- */
 (async function OnStartup() {
+  try { OfflineSupport.register(); } catch (e) {}
+  try { ThemeService.applySettings(new SettingsService().Load()); } catch (e) {}
   const saved = new LicenseStorageService().Load();
   const hw = HardwareFingerprintService.GetHardwareFingerprint();
   let isValid = false;
